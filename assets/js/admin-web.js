@@ -549,7 +549,7 @@ async function main() {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) { toast("Ukuran file maksimal 10 MB", "err"); return; }
     try {
-      const resized = await compressImage(file, 1920, 1080, 0.82);
+      const resized = await compressImage(file, 1920, 1080, 0.82, false);
       const url = await uploadGambar(resized, "info");
       $("#iHero").value = url;
       toast("Gambar hero diunggah & disesuaikan otomatis", "ok");

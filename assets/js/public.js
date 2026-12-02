@@ -59,7 +59,7 @@ async function muatInfo() {
       hero.classList.add("has-image");
       hero.style.backgroundImage = `url("${info.hero_url}")`;
       hero.style.backgroundSize = "cover";
-      hero.style.backgroundPosition = "center";
+      hero.style.backgroundPosition = "center bottom";
     } else {
       hero.classList.remove("has-image");
       hero.style.backgroundImage = "";
