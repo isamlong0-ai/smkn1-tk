@@ -653,6 +653,13 @@ async function main() {
   });
   $("#btnGantiPass").addEventListener("click", gantiPassword);
   $("#btnSimpanProfil").addEventListener("click", simpanProfilDetail);
+  $("#alumniFormAktif").addEventListener("change", async (e) => {
+    try {
+      const info = await getInfo();
+      await updateInfo({ alumni_form_aktif: e.target.checked });
+      toast("Status formulir alumni diubah", "ok");
+    } catch (err) { toast(err.message, "err"); }
+  });
   $("#lulusanFormAktif").addEventListener("change", async (e) => {
     try {
       const info = await getInfo();
