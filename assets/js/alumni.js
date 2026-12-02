@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { getInfo, listDaftar, listAlumni, saveAlumni, saveLulusan } from "./api.js?v=15";
-import { DATA_DIRI, AKTIFITAS, TRACK_FORMS, renderField, collectFields } from "./tracer-config.js?v=1";
+import { DATA_DIRI, AKTIFITAS, TRACK_FORMS, renderField, collectFields, kabupatenOptions } from "./tracer-config.js?v=2";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -103,6 +103,14 @@ function renderStep1() {
     <div class="full"><h4 style="margin:8px 0 0;color:var(--navy)">Aktivitas Lulusan</h4></div>
     ${AKTIFITAS.map(f => renderField(f, tracerData.aktifitas?.[f.key] || "")).join("")}
   </div><div class="actions"><button class="btn btn-primary" type="submit">Lanjut</button></div></form>`;
+  const prov = wrap.querySelector('input[name="provinsi"]');
+  const updateKab = () => {
+    const dl = document.getElementById("kabList");
+    if (!dl) return;
+    dl.innerHTML = kabupatenOptions(prov?.value || "").map(o => `<option value="${o}"></option>`).join("");
+  };
+  if (prov) prov.addEventListener("input", updateKab);
+  updateKab();
   $("#tracerForm1").addEventListener("submit", (e) => {
     e.preventDefault();
     const form = e.target;

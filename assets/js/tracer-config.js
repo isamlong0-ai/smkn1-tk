@@ -1,4 +1,14 @@
 // Konfigurasi pertanyaan Tracer Study (sumber: form-docx sekolah)
+import { PROVINSI, KABUPATEN } from "../../spmb/assets/js/wilayah.js";
+import { WILAYAH_DATA } from "../../spmb/assets/js/wilayah-data.js";
+
+export function kabupatenOptions(provinsiName) {
+  if (!provinsiName) return [];
+  if (KABUPATEN[provinsiName]) return KABUPATEN[provinsiName];
+  const p = PROVINSI.find(x => x.name === provinsiName);
+  const data = p ? WILAYAH_DATA[p.code] : null;
+  return data?.daftar ? data.daftar.map(x => x[1]) : [];
+}
 const YT = ["Ya", "Tidak"];
 const KUALITAS4 = ["Sangat Tidak Baik", "Tidak Baik", "Baik", "Sangat Baik"];
 const KECUKUPAN4 = ["Belum memenuhi", "Mendekati kebutuhan", "Memenuhi kebutuhan", "Melampaui kebutuhan"];
@@ -12,8 +22,8 @@ export const DATA_DIRI = [
   { key: "tahun_lulus", label: "Tahun Lulus", type: "number", required: true },
   { key: "jurusan", label: "Jurusan / Program Keahlian", type: "text", required: true },
   { key: "status_perkawinan", label: "Status Perkawinan", type: "select", options: ["Belum Menikah", "Menikah", "Lainnya"] },
-  { key: "provinsi", label: "Provinsi Tempat Tinggal", type: "text" },
-  { key: "kabupaten", label: "Kab/Kota Tempat Tinggal", type: "text" },
+  { key: "provinsi", label: "Provinsi Tempat Tinggal", type: "datalist", listId: "provinsiList", options: PROVINSI.map(p => p.name) },
+  { key: "kabupaten", label: "Kab/Kota Tempat Tinggal", type: "datalist", listId: "kabList", options: [] },
   { key: "email", label: "Email", type: "email" },
   { key: "whatsapp", label: "No. HP/WhatsApp", type: "text" },
 ];
@@ -35,7 +45,7 @@ export const KULIAH = [
   { key: "alamat_pt", label: "Alamat Perguruan Tinggi", type: "textarea" },
   { key: "fakultas", label: "Fakultas", type: "text" },
   { key: "prodi", label: "Jurusan / Prodi", type: "text" },
-  { key: "jenjang", label: "Jenjang", type: "select", options: ["D3", "S1", "Lainnya"] },
+  { key: "jenjang", label: "Jenjang", type: "select", options: ["D3", "D4", "S1", "S2", "Lainnya"] },
   { key: "bulan_masuk", label: "Bulan dan Tahun Masuk Kuliah", type: "text" },
 ];
 
@@ -125,10 +135,11 @@ export const TRACK_FORMS = {
 export function renderField(f, value = "") {
   const label = `<label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">${f.label}</label>`;
   if (f.type === "textarea") return `<div class="full field">${label}<textarea class="input" name="${f.key}" style="min-height:70px">${value || ""}</textarea></div>`;
-  if (f.type === "select") return `<div class="field">${label}<select class="input" name="${f.key}"><option value="">- pilih -</option>${f.options.map(o => `<option value="${o}" ${value === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>`;
+  if (f.type === "select") return `<div class="field">${label}<select class="input" name="${f.key}"><option value="">- pilih -</option>${(f.options || []).map(o => `<option value="${o}" ${value === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>`;
+  if (f.type === "datalist") return `<div class="field">${label}<input class="input" list="${f.listId}" name="${f.key}" value="${value || ""}" autocomplete="off"><datalist id="${f.listId}">${(f.options || []).map(o => `<option value="${o}"></option>`).join("")}</datalist></div>`;
   if (f.type === "checks") {
     const arr = Array.isArray(value) ? value : [];
-    return `<div class="full field">${label}<div>${f.options.map(o => `<label style="display:inline-flex;gap:6px;align-items:center;margin:0 14px 6px 0;font-size:13px"><input type="checkbox" name="${f.key}" value="${o}" ${arr.includes(o) ? "checked" : ""}> ${o}</label>`).join("")}</div></div>`;
+    return `<div class="full field">${label}<div class="check-grid">${f.options.map(o => `<label><input type="checkbox" name="${f.key}" value="${o}" ${arr.includes(o) ? "checked" : ""}> <span>${o}</span></label>`).join("")}</div></div>`;
   }
   const type = f.type === "number" ? "number" : f.type === "email" ? "email" : "text";
   return `<div class="field">${label}<input class="input" type="${type}" name="${f.key}" value="${value || ""}"></div>`;
