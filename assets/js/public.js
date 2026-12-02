@@ -138,7 +138,7 @@ async function muatBerita(reset = false) {
     // berita disematkan (pinned) hanya saat tidak ada filter/pencarian
     let pinned = [];
     if (offset === 0 && !isFilter) {
-      try { const r = await listBerita({ limit: 5, publishedOnly: true, pinned: true }); pinned = r || []; } catch (e) { pinned = []; }
+      try { const r = await listBerita({ limit: 5, publishedOnly: true, pinned: true }); pinned = r?.data || []; } catch (e) { pinned = []; }
     }
     const { data, count } = await listBerita({ kategori: kategoriAktif, limit: LIMIT, offset, publishedOnly: true, q: searchQuery, pinned: (isFilter ? null : false) });
     total = count;
