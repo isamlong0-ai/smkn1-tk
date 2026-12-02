@@ -162,10 +162,11 @@ function renderStep2() {
     <button class="btn btn-primary" type="submit">Kirim Data Lulusan</button>
   </div></form>`;
   bindWilayah(wrap);
-  $("#tracerKembali").addEventListener("click", () => {
+  $("#tracerKembali").addEventListener("click", async () => {
     wrap.style.display = "none";
     $("#tracerStep1").style.display = "";
     renderStep1();
+    await isiJurusanList();
   });
   $("#tracerForm2").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -226,8 +227,8 @@ async function main() {
   } catch (e) {}
   initAlumniFilter();
   await initAlumniForm();
-  await isiJurusanList();
   renderStep1();
+  await isiJurusanList();
   await muatAlumni();
   // hamburger
   $("#hamburger").addEventListener("click", () => $("#menu").classList.toggle("open"));
