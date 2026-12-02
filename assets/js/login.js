@@ -1,4 +1,4 @@
-import { getSession, signIn, signOut, webRole } from "./api.js?v=13";
+import { getSession, signIn, signOut, webRole } from "./api.js?v=14";
 import { CONFIG } from "./config.js";
 
 const $ = (s, r = document) => r.querySelector(s);

@@ -97,7 +97,7 @@ export async function deleteDaftar(id) {
   if (error) throw error;
 }
 
-export function compressImage(file, maxW = 1920, maxH = 1080, quality = 0.82, crop = true, mime = "image/jpeg") {
+export function compressImage(file, maxW = 1920, maxH = 1080, quality = 0.82, crop = true, mime = "image/jpeg", removeBg = false) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -129,6 +129,14 @@ export function compressImage(file, maxW = 1920, maxH = 1080, quality = 0.82, cr
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      if (removeBg) {
+        const data = ctx.getImageData(0, 0, w, h);
+        for (let i = 0; i < data.data.length; i += 4) {
+          const r = data.data[i], g = data.data[i + 1], b = data.data[i + 2];
+          if (r + g + b < 100) data.data[i + 3] = 0;
+        }
+        ctx.putImageData(data, 0, 0);
+      }
       const ext = mime === "image/png" ? "png" : "jpg";
       canvas.toBlob((blob) => {
         URL.revokeObjectURL(url);

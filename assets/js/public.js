@@ -1,5 +1,5 @@
 import { CONFIG } from "./config.js";
-import { getInfo, listBerita, getBerita, listDaftar, listGaleri } from "./api.js?v=13";
+import { getInfo, listBerita, getBerita, listDaftar, listGaleri } from "./api.js?v=14";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
