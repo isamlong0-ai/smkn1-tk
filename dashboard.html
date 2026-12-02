@@ -255,8 +255,11 @@
             </label>
           </div>
           <div class="card" style="padding:18px;margin-bottom:18px">
-            <h3 style="margin-top:0">Grafik Status Alumni (Global)</h3>
-            <div id="chartAlumniStatus"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+              <h3 style="margin:0">Grafik Status Alumni (Global)</h3>
+              <button class="btn btn-outline" id="btnExportAlumni">⬇ Ekspor Excel</button>
+            </div>
+            <div id="chartAlumniStatus" style="margin-top:12px"></div>
           </div>
           <div class="card" style="padding:18px;margin-bottom:18px">
             <h3 style="margin-top:0" id="formAlumniTitle">Edit Alumni</h3>
@@ -350,7 +353,8 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script type="module" src="assets/js/idle.js?v=1"></script>
-  <script type="module" src="assets/js/admin-web.js?v=19"></script>
+  <script type="module" src="assets/js/admin-web.js?v=20"></script>
 </body>
 </html>

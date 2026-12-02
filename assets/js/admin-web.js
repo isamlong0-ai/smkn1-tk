@@ -601,6 +601,38 @@ async function unduhLulusan(r) {
   URL.revokeObjectURL(a.href);
 }
 
+async function eksporAlumni() {
+  try {
+    if (typeof XLSX === "undefined") { toast("Pustaka Excel belum termuat", "err"); return; }
+    const rows = await listAlumni();
+    const data = rows.map(a => ({
+      "No": null,
+      "Nama": a.nama || "",
+      "Tahun Lulus": a.tahun_lulus || "",
+      "NISN": a.nisn || "",
+      "NIS/NIPD": a.nis || "",
+      "Jurusan": a.jurusan || "",
+      "Status": a.status || "",
+      "Institusi": a.institusi || "",
+      "Kota": a.kota || "",
+      "Kontak": a.kontak || "",
+      "Catatan": a.catatan || "",
+      "Tampil Publik": a.is_published ? "Ya" : "Tidak",
+      "Dikirim": a.created_at ? new Date(a.created_at).toLocaleString("id-ID") : "",
+    }));
+    data.forEach((r, i) => { r["No"] = i + 1; });
+    const ws = XLSX.utils.json_to_sheet(data);
+    ws["!cols"] = [
+      { wch: 5 }, { wch: 28 }, { wch: 12 }, { wch: 18 }, { wch: 18 }, { wch: 32 },
+      { wch: 16 }, { wch: 24 }, { wch: 18 }, { wch: 24 }, { wch: 30 }, { wch: 14 }, { wch: 22 },
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Alumni");
+    XLSX.writeFile(wb, `alumni-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    toast(`${data.length} data alumni diekspor`, "ok");
+  } catch (e) { toast("Gagal mengekspor: " + e.message, "err"); }
+}
+
 // ---------- AKUN ----------
 async function gantiPassword() {
   const lama = $("#pLama").value, baru = $("#pBaru").value, konf = $("#pKonf").value;
@@ -685,6 +717,7 @@ async function main() {
     } catch (err) { toast(err.message, "err"); }
   });
   $("#btnSimpanAlumni").addEventListener("click", simpanAlumni);
+  $("#btnExportAlumni").addEventListener("click", eksporAlumni);
   $("#btnSimpanGaleri").addEventListener("click", simpanGaleri);
   $("#btnResetGaleri").addEventListener("click", resetGaleri);
   $("#btnResetAlumni").addEventListener("click", resetAlumni);
