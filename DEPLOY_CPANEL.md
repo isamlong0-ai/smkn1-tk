@@ -1,7 +1,7 @@
 # Panduan Deploy ke cPanel Shared Hosting
 
 ## 1. Siapkan domain & DNS
-- Di cPanel, arahkan domain `smkn1-tk.my.id` ke IP hosting (A record) atau CNAME sesuai instruksi provider.
+- Di cPanel, arahkan domain `smkn1telukkeramat.sch.id` ke IP hosting (A record) atau CNAME sesuai instruksi provider.
 - Tunggu propagasi DNS (1–24 jam).
 - Aktifkan **SSL** di cPanel (AutoSSL / Let's Encrypt). `.htaccess` sudah memaksa HTTPS.
 
@@ -40,10 +40,10 @@ Fungsi `.htaccess`:
 - Tidak ada yang perlu dipindah ke cPanel.
 
 ## 5. Uji setelah deploy
-- `https://smkn1-tk.my.id/` → web sekolah
-- `https://smkn1-tk.my.id/kelola` → login admin
-- `https://smkn1-tk.my.id/dashboard` → dashboard web
-- `https://smkn1-tk.my.id/spmb/` → modul SPMB
+- `https://smkn1telukkeramat.sch.id/` → web sekolah
+- `https://smkn1telukkeramat.sch.id/kelola` → login admin
+- `https://smkn1telukkeramat.sch.id/dashboard` → dashboard web
+- `https://smkn1telukkeramat.sch.id/spmb/` → modul SPMB
 - Coba login, upload gambar, approve berita/galeri/alumni.
 
 ## 6. Update otomatis dari GitHub (opsional)

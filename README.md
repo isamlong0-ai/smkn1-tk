@@ -5,15 +5,15 @@ Proyek ini berisi dua modul:
 - **Website Sekolah** (root `/`) — halaman one-page (W3.CSS) menampilkan profil, berita & kegiatan, informasi, dan kontak sekolah. Admin: `dashboard.html`.
 - **SPMB** (folder `spmb/`) — aplikasi pengumpulan data calon siswa (formulir, cek data, pengumuman, panel admin). Admin: `spmb/admin.html`.
 
-## Peta URL (GitHub Pages + domain `smkn1-tk.my.id`)
+## Peta URL (GitHub Pages + domain `smkn1telukkeramat.sch.id`)
 
 | URL | Isi |
 |---|---|
-| `https://smkn1-tk.my.id/` | Website Sekolah (beranda) |
-| `https://smkn1-tk.my.id/spmb/` | Beranda SPMB |
-| `https://smkn1-tk.my.id/akses.html` | Login admin (satu akun untuk kedua modul) |
-| `https://smkn1-tk.my.id/dashboard.html` | Dashboard Website Sekolah |
-| `https://smkn1-tk.my.id/spmb/admin.html` | Dashboard SPMB |
+| `https://smkn1telukkeramat.sch.id/` | Website Sekolah (beranda) |
+| `https://smkn1telukkeramat.sch.id/spmb/` | Beranda SPMB |
+| `https://smkn1telukkeramat.sch.id/akses.html` | Login admin (satu akun untuk kedua modul) |
+| `https://smkn1telukkeramat.sch.id/dashboard.html` | Dashboard Website Sekolah |
+| `https://smkn1telukkeramat.sch.id/spmb/admin.html` | Dashboard SPMB |
 
 ## Login & hak akses
 
