@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body>
   <div id="toastWrap"></div>
@@ -25,7 +25,6 @@
       <div class="side-link" data-panel="profil">🏫 Profil Detail</div>
       <div class="side-link" data-panel="daftar">📋 Daftar (Jurusan/Fasilitas/Ekskul/Agenda)</div>
       <div class="side-link" data-panel="alumni">🎓 Alumni</div>
-      <div class="side-link" data-panel="lulusan">📋 Data Lulusan</div>
       <div class="side-link admin-only" data-panel="pengguna">👥 Pengguna</div>
       <div class="side-link" data-panel="akun">🔑 Akun</div>
       <div style="margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1)">
@@ -240,67 +239,76 @@
         </table>
       </section>
 
-      <!-- LULUSAN -->
-      <section class="panel" id="panel-lulusan">
-        <h2>Data Lulusan (Tracer Study)</h2>
-        <p style="color:var(--muted);margin-top:-6px">Rekap jawaban lulusan, grafik, dan unduhan per orang.</p>
-        <div class="card" style="padding:18px;margin-bottom:18px">
-          <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-            <input type="checkbox" id="lulusanFormAktif"> Aktifkan formulir Data Lulusan di halaman Alumni
-          </label>
-        </div>
-        <div class="grid grid-2" style="margin-bottom:18px">
-          <div class="card" style="padding:18px"><h3 style="margin-top:0">Umum</h3><div id="chartUmum"></div></div>
-          <div class="card" style="padding:18px"><h3 style="margin-top:0">Per Jurusan</h3><div id="chartJurusan"></div></div>
-        </div>
-        <table class="table" id="tblLulusan">
-          <thead><tr><th>Nama</th><th>Tahun</th><th>Jurusan</th><th>Track</th><th>Aksi</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </section>
-
-      <!-- ALUMNI -->
+      <!-- ALUMNI & LULUSAN -->
       <section class="panel" id="panel-alumni">
-        <h2>Alumni</h2>
-        <p style="color:var(--muted);margin-top:-6px">Moderasi &amp; kelola data alumni yang mendaftar dari website.</p>
-        <div class="card" style="padding:18px;margin-bottom:18px">
-          <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-            <input type="checkbox" id="alumniFormAktif"> Aktifkan formulir pendaftaran alumni di website
-          </label>
+        <h2>Alumni &amp; Data Lulusan</h2>
+        <div class="tabs" id="alumniSubTabs">
+          <button class="tab active" data-sub="alumni">Data Alumni</button>
+          <button class="tab" data-sub="lulusan">Data Lulusan (Tracer)</button>
         </div>
-        <div class="card" style="padding:18px;margin-bottom:18px">
-          <h3 style="margin-top:0" id="formAlumniTitle">Edit Alumni</h3>
-          <div class="form-grid">
-            <div><label>Nama</label><input class="input" id="alNama"></div>
-            <div><label>Tahun Lulus</label><input class="input" id="alTahun" type="number"></div>
-            <div><label>NISN</label><input class="input" id="alNisn"></div>
-            <div><label>NIS/NIPD</label><input class="input" id="alNis"></div>
-            <div><label>Jurusan</label><input class="input" id="alJurusan"></div>
-            <div><label>Status</label><select class="input" id="alStatus">
-              <option value="kuliah">Kuliah</option>
-              <option value="kerja">Bekerja</option>
-              <option value="wirausaha">Wirausaha</option>
-              <option value="mencari">Mencari</option>
-              <option value="lainnya">Lainnya</option>
-              <option value="belum_dilacak">Belum Dilacak</option>
-            </select></div>
-            <div><label>Institusi</label><input class="input" id="alInstitusi"></div>
-            <div><label>Kota</label><input class="input" id="alKota"></div>
-            <div><label>Kontak</label><input class="input" id="alKontak"></div>
-            <div><label>Tampil Publik</label><select class="input" id="alPublished"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
-            <div class="full"><label>Catatan</label><textarea class="input" id="alCatatan" style="min-height:70px"></textarea></div>
+
+        <div id="alumniSubAlumni">
+          <p style="color:var(--muted);margin-top:-6px">Moderasi &amp; kelola data alumni yang mendaftar dari website.</p>
+          <div class="card" style="padding:18px;margin-bottom:18px">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:600">
+              <input type="checkbox" id="alumniFormAktif"> Aktifkan formulir pendaftaran alumni di website
+            </label>
           </div>
-          <div class="actions">
-            <button class="btn btn-primary" id="btnSimpanAlumni">Simpan</button>
-            <button class="btn btn-outline" id="btnResetAlumni">Batal</button>
+          <div class="card" style="padding:18px;margin-bottom:18px">
+            <h3 style="margin-top:0">Grafik Status Alumni (Global)</h3>
+            <div id="chartAlumniStatus"></div>
           </div>
-          <input type="hidden" id="alId">
+          <div class="card" style="padding:18px;margin-bottom:18px">
+            <h3 style="margin-top:0" id="formAlumniTitle">Edit Alumni</h3>
+            <div class="form-grid">
+              <div><label>Nama</label><input class="input" id="alNama"></div>
+              <div><label>Tahun Lulus</label><input class="input" id="alTahun" type="number"></div>
+              <div><label>NISN</label><input class="input" id="alNisn"></div>
+              <div><label>NIS/NIPD</label><input class="input" id="alNis"></div>
+              <div><label>Jurusan</label><input class="input" id="alJurusan"></div>
+              <div><label>Status</label><select class="input" id="alStatus">
+                <option value="kuliah">Kuliah</option>
+                <option value="kerja">Bekerja</option>
+                <option value="wirausaha">Wirausaha</option>
+                <option value="mencari">Mencari</option>
+                <option value="lainnya">Lainnya</option>
+                <option value="belum_dilacak">Belum Dilacak</option>
+              </select></div>
+              <div><label>Institusi</label><input class="input" id="alInstitusi"></div>
+              <div><label>Kota</label><input class="input" id="alKota"></div>
+              <div><label>Kontak</label><input class="input" id="alKontak"></div>
+              <div><label>Tampil Publik</label><select class="input" id="alPublished"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
+              <div class="full"><label>Catatan</label><textarea class="input" id="alCatatan" style="min-height:70px"></textarea></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" id="btnSimpanAlumni">Simpan</button>
+              <button class="btn btn-outline" id="btnResetAlumni">Batal</button>
+            </div>
+            <input type="hidden" id="alId">
+          </div>
+          <table class="table" id="tblAlumni">
+            <thead><tr><th>Nama</th><th>Tahun</th><th>Status</th><th>Publik</th><th>Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="pager" id="pagerAlumni"></div>
         </div>
-        <table class="table" id="tblAlumni">
-          <thead><tr><th>Nama</th><th>Tahun</th><th>Status</th><th>Publik</th><th>Aksi</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <div class="pager" id="pagerAlumni"></div>
+
+        <div id="alumniSubLulusan" style="display:none">
+          <p style="color:var(--muted);margin-top:-6px">Rekap jawaban lulusan, grafik, dan unduhan per orang.</p>
+          <div class="card" style="padding:18px;margin-bottom:18px">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:600">
+              <input type="checkbox" id="lulusanFormAktif"> Aktifkan formulir Data Lulusan di halaman Alumni
+            </label>
+          </div>
+          <div class="grid grid-2" style="margin-bottom:18px">
+            <div class="card" style="padding:18px"><h3 style="margin-top:0">Umum</h3><div id="chartUmum"></div></div>
+            <div class="card" style="padding:18px"><h3 style="margin-top:0">Per Jurusan</h3><div id="chartJurusan"></div></div>
+          </div>
+          <table class="table" id="tblLulusan">
+            <thead><tr><th>Nama</th><th>Tahun</th><th>Jurusan</th><th>Track</th><th>Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- PENGGUNA -->
@@ -343,6 +351,6 @@
   </div>
 
   <script type="module" src="assets/js/idle.js?v=1"></script>
-  <script type="module" src="assets/js/admin-web.js?v=17"></script>
+  <script type="module" src="assets/js/admin-web.js?v=18"></script>
 </body>
 </html>

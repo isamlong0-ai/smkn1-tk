@@ -55,7 +55,7 @@ async function guard() {
     $$(".admin-only, [data-panel='info'], [data-panel='daftar'], [data-panel='pengguna'], [data-panel='alumni'], [data-panel='galeri'], [data-panel='profil']").forEach(el => el.style.display = "none");
   } else if (role === "admin_alumni") {
     $$(".side-link, .admin-only").forEach(el => el.style.display = "none");
-    $$("[data-panel='alumni'], [data-panel='lulusan'], [data-panel='akun']").forEach(el => el.style.display = "");
+    $$("[data-panel='alumni'], [data-panel='akun']").forEach(el => el.style.display = "");
     setActivePanel("alumni");
   } else if (role !== "superadmin" && role !== "admin") {
     // admin_web: sembunyikan pengguna (hanya superadmin)
@@ -70,6 +70,13 @@ function setActivePanel(name) {
 }
 
 function initTabs() {
+  $$("#alumniSubTabs .tab").forEach(t => t.addEventListener("click", () => {
+    $$("#alumniSubTabs .tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    $("#alumniSubAlumni").style.display = "none";
+    $("#alumniSubLulusan").style.display = "none";
+    $("#alumniSub" + t.dataset.sub.charAt(0).toUpperCase() + t.dataset.sub.slice(1)).style.display = "";
+  }));
   $$(".side-link").forEach(l => l.addEventListener("click", () => {
     $$(".side-link").forEach(x => x.classList.remove("active"));
     l.classList.add("active");
@@ -332,6 +339,14 @@ async function muatAlumniTable(page = alumniPage) {
   tbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => togglePubAlumni(b.dataset.pub)));
   tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => hapusAlumni(b.dataset.del)));
   renderPager("pagerAlumni", alumniPage, count, p => muatAlumniTable(p));
+  try {
+    const semua = await listAlumni();
+    const labels = { kuliah: "Kuliah", kerja: "Bekerja", wirausaha: "Wirausaha", mencari: "Mencari", lainnya: "Lainnya", belum_dilacak: "Belum Dilacak" };
+    const counts = {};
+    Object.keys(labels).forEach(k => counts[k] = 0);
+    semua.forEach(a => { if (counts[a.status] !== undefined) counts[a.status]++; });
+    $("#chartAlumniStatus").innerHTML = barChart(Object.keys(labels).map(k => ({ label: labels[k], value: counts[k] })), "#8b5cf6");
+  } catch (e) {}
 }
 async function editAlumni(id) {
   const items = await listAlumni();

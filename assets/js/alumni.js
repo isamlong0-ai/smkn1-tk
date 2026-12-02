@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { getInfo, listDaftar, listAlumni, saveAlumni, saveLulusan } from "./api.js?v=15";
-import { DATA_DIRI, AKTIFITAS, TRACK_FORMS, renderField, collectFields, kabupatenOptions } from "./tracer-config.js?v=2";
+import { DATA_DIRI, AKTIFITAS, TRACK_FORMS, renderField, collectFields, kabupatenOptions } from "./tracer-config.js?v=3";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -96,6 +96,26 @@ async function initAlumniForm() {
 
 let tracerData = {};
 
+async function isiJurusanList() {
+  const dl = document.getElementById("jurusanList");
+  if (!dl) return;
+  let opts = [];
+  try { opts = (await listDaftar("jurusan", true)).map(x => x.judul); } catch (e) {}
+  if (!opts.length) opts = ["Teknik Komputer dan Jaringan", "Akuntansi", "Desain Komunikasi Visual", "Manajemen Perkantoran", "Teknik Kendaraan Ringan", "Agribisnis Tanaman Pangan dan Hortikultura", "Bisnis Retail"];
+  dl.innerHTML = opts.map(o => `<option value="${o}"></option>`).join("");
+}
+
+function bindWilayah(root) {
+  root.querySelectorAll("input[data-provinsi]").forEach(kab => {
+    const prov = root.querySelector(`input[name="${kab.dataset.provinsi}"]`);
+    const dl = root.querySelector(`#${kab.dataset.list}`);
+    if (!prov || !dl) return;
+    const update = () => { dl.innerHTML = kabupatenOptions(prov.value || "").map(o => `<option value="${o}"></option>`).join(""); };
+    prov.addEventListener("input", update);
+    update();
+  });
+}
+
 function renderStep1() {
   const wrap = $("#tracerStep1");
   wrap.innerHTML = `<form id="tracerForm1"><div class="form-grid">
@@ -103,14 +123,7 @@ function renderStep1() {
     <div class="full"><h4 style="margin:8px 0 0;color:var(--navy)">Aktivitas Lulusan</h4></div>
     ${AKTIFITAS.map(f => renderField(f, tracerData.aktifitas?.[f.key] || "")).join("")}
   </div><div class="actions"><button class="btn btn-primary" type="submit">Lanjut</button></div></form>`;
-  const prov = wrap.querySelector('input[name="provinsi"]');
-  const updateKab = () => {
-    const dl = document.getElementById("kabList");
-    if (!dl) return;
-    dl.innerHTML = kabupatenOptions(prov?.value || "").map(o => `<option value="${o}"></option>`).join("");
-  };
-  if (prov) prov.addEventListener("input", updateKab);
-  updateKab();
+  bindWilayah(wrap);
   $("#tracerForm1").addEventListener("submit", (e) => {
     e.preventDefault();
     const form = e.target;
@@ -148,6 +161,7 @@ function renderStep2() {
     <button class="btn btn-outline" type="button" id="tracerKembali">Kembali</button>
     <button class="btn btn-primary" type="submit">Kirim Data Lulusan</button>
   </div></form>`;
+  bindWilayah(wrap);
   $("#tracerKembali").addEventListener("click", () => {
     wrap.style.display = "none";
     $("#tracerStep1").style.display = "";
@@ -212,6 +226,7 @@ async function main() {
   } catch (e) {}
   initAlumniFilter();
   await initAlumniForm();
+  await isiJurusanList();
   renderStep1();
   await muatAlumni();
   // hamburger

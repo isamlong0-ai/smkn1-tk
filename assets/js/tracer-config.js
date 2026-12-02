@@ -20,10 +20,10 @@ const GANTI = ["Belum pernah", "Satu kali", "Dua kali", "Tiga kali atau lebih"];
 export const DATA_DIRI = [
   { key: "nama", label: "Nama Lengkap", type: "text", required: true },
   { key: "tahun_lulus", label: "Tahun Lulus", type: "number", required: true },
-  { key: "jurusan", label: "Jurusan / Program Keahlian", type: "text", required: true },
+  { key: "jurusan", label: "Jurusan / Program Keahlian", type: "datalist", listId: "jurusanList", required: true },
   { key: "status_perkawinan", label: "Status Perkawinan", type: "select", options: ["Belum Menikah", "Menikah", "Lainnya"] },
   { key: "provinsi", label: "Provinsi Tempat Tinggal", type: "datalist", listId: "provinsiList", options: PROVINSI.map(p => p.name) },
-  { key: "kabupaten", label: "Kab/Kota Tempat Tinggal", type: "datalist", listId: "kabList", options: [] },
+  { key: "kabupaten", label: "Kab/Kota Tempat Tinggal", type: "datalist", listId: "kabList", dependsOn: "provinsi", options: [] },
   { key: "email", label: "Email", type: "email" },
   { key: "whatsapp", label: "No. HP/WhatsApp", type: "text" },
 ];
@@ -53,8 +53,8 @@ export const BEKERJA = [
   { key: "bekerja_sebelum_lulus", label: "Apakah Anda telah bekerja sebelum lulus SMK?", type: "select", options: YT },
   { key: "lokasi_kerja", label: "Lokasi tempat bekerja", type: "select", options: ["Dalam Negeri", "Luar Negeri"] },
   { key: "bulan_pertama", label: "Bulan dan tahun pertama kali bekerja setelah lulus", type: "text" },
-  { key: "provinsi_kerja", label: "Provinsi tempat bekerja", type: "text" },
-  { key: "kab_kerja", label: "Kab/Kota tempat bekerja", type: "text" },
+  { key: "provinsi_kerja", label: "Provinsi tempat bekerja", type: "datalist", listId: "provinsiKerjaList", options: PROVINSI.map(p => p.name) },
+  { key: "kab_kerja", label: "Kab/Kota tempat bekerja", type: "datalist", listId: "kabKerjaList", dependsOn: "provinsi_kerja", options: [] },
   { key: "jabatan", label: "Nama pekerjaan/jabatan/posisi saat ini", type: "text" },
   { key: "nama_tempat", label: "Nama tempat Anda bekerja", type: "text" },
   { key: "nama_atasan", label: "Nama atasan langsung", type: "text" },
@@ -101,8 +101,8 @@ export const UMPAN_BALIK_BEKERJA = [
 
 export const WIRAUSAHA = [
   { key: "lokasi_usaha", label: "Lokasi tempat usaha", type: "select", options: ["Dalam Negeri", "Luar Negeri"] },
-  { key: "provinsi_usaha", label: "Provinsi usaha", type: "text" },
-  { key: "kab_usaha", label: "Kab/Kota usaha", type: "text" },
+  { key: "provinsi_usaha", label: "Provinsi usaha", type: "datalist", listId: "provinsiUsahaList", options: PROVINSI.map(p => p.name) },
+  { key: "kab_usaha", label: "Kab/Kota usaha", type: "datalist", listId: "kabUsahaList", dependsOn: "provinsi_usaha", options: [] },
   { key: "bentuk_usaha", label: "Bentuk wirausaha", type: "select", options: ["Perseorangan", "Koperasi", "Firma", "CV", "PT", "Lainnya"] },
   { key: "bidang_usaha", label: "Bidang wirausaha", type: "text" },
   { key: "produk", label: "Produk usaha", type: "select", options: ["Barang", "Jasa", "Barang dan Jasa"] },
@@ -136,7 +136,7 @@ export function renderField(f, value = "") {
   const label = `<label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">${f.label}</label>`;
   if (f.type === "textarea") return `<div class="full field">${label}<textarea class="input" name="${f.key}" style="min-height:70px">${value || ""}</textarea></div>`;
   if (f.type === "select") return `<div class="field">${label}<select class="input" name="${f.key}"><option value="">- pilih -</option>${(f.options || []).map(o => `<option value="${o}" ${value === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>`;
-  if (f.type === "datalist") return `<div class="field">${label}<input class="input" list="${f.listId}" name="${f.key}" value="${value || ""}" autocomplete="off"><datalist id="${f.listId}">${(f.options || []).map(o => `<option value="${o}"></option>`).join("")}</datalist></div>`;
+  if (f.type === "datalist") return `<div class="field">${label}<input class="input" list="${f.listId}" name="${f.key}" value="${value || ""}" autocomplete="off" ${f.dependsOn ? `data-provinsi="${f.dependsOn}" data-list="${f.listId}"` : ""}><datalist id="${f.listId}">${(f.options || []).map(o => `<option value="${o}"></option>`).join("")}</datalist></div>`;
   if (f.type === "checks") {
     const arr = Array.isArray(value) ? value : [];
     return `<div class="full field">${label}<div class="check-grid">${f.options.map(o => `<label><input type="checkbox" name="${f.key}" value="${o}" ${arr.includes(o) ? "checked" : ""}> <span>${o}</span></label>`).join("")}</div></div>`;
