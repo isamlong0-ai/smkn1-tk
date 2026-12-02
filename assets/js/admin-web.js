@@ -55,7 +55,9 @@ async function guard() {
     $$(".admin-only, [data-panel='info'], [data-panel='daftar'], [data-panel='pengguna'], [data-panel='alumni'], [data-panel='galeri'], [data-panel='profil']").forEach(el => el.style.display = "none");
   } else if (role === "admin_alumni") {
     $$(".side-link, .admin-only").forEach(el => el.style.display = "none");
-    $$("[data-panel='alumni'], [data-panel='akun']").forEach(el => el.style.display = "");
+    $$("[data-panel='alumni'], [data-panel='akun'], #btnLogoutSidebar").forEach(el => el.style.display = "");
+    const wrap = $("#btnLogoutSidebar")?.parentElement;
+    if (wrap) wrap.style.display = "";
     setActivePanel("alumni");
   } else if (role !== "superadmin" && role !== "admin") {
     // admin_web: sembunyikan pengguna (hanya superadmin)

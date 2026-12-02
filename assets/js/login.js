@@ -29,6 +29,9 @@ async function renderChooser(user) {
 }
 
 async function init() {
+  const logoutBtn = $("#btnLogout");
+  if (logoutBtn) logoutBtn.addEventListener("click", async () => { await signOut(); location.href = "akses.html"; });
+
   const session = await getSession();
   if (session) { await renderChooser(session.user); return; }
   show("loginView"); hide("chooserView");
@@ -43,7 +46,6 @@ async function init() {
     await renderChooser(data.user);
   });
   $("#password").addEventListener("keydown", e => { if (e.key === "Enter") $("#btnLogin").click(); });
-  $("#btnLogout").addEventListener("click", async () => { await signOut(); location.reload(); });
 }
 
 init();
