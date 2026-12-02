@@ -28,6 +28,9 @@ let beritaPage = 1;
 let galeriPage = 1;
 let alumniPage = 1;
 
+function canPublish() { return role !== "editor"; }
+function canDelete() { return role !== "editor"; }
+
 function renderPager(id, page, total, onChange) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const el = $("#" + id);
@@ -100,8 +103,8 @@ async function muatBeritaTable(page = beritaPage) {
     <td>${b.is_published ? "Terbit" : "Draft"}</td>
     <td>
       <button class="btn btn-outline btn-sm" data-edit="${b.id}">Edit</button>
-      <button class="btn btn-outline btn-sm" data-pub="${b.id}">${b.status === "published" || b.is_published ? "Sembunyikan" : "Terbitkan"}</button>
-      <button class="btn btn-outline btn-sm" data-del="${b.id}" style="color:#dc2626">Hapus</button>
+      ${canPublish() ? `<button class="btn btn-outline btn-sm" data-pub="${b.id}">${b.status === "published" || b.is_published ? "Sembunyikan" : "Terbitkan"}</button>` : ""}
+      ${canDelete() ? `<button class="btn btn-outline btn-sm" data-del="${b.id}" style="color:#dc2626">Hapus</button>` : ""}
     </td>
   </tr>`).join("");
   tbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editBerita(b.dataset.edit)));
@@ -460,8 +463,8 @@ async function muatGaleriTable(page = galeriPage) {
     <td>${g.status || (g.is_published ? "published" : "draft")}</td>
     <td>
       <button class="btn btn-outline btn-sm" data-edit="${g.id}">Edit</button>
-      <button class="btn btn-outline btn-sm" data-pub="${g.id}">${g.status === "published" || g.is_published ? "Sembunyikan" : "Terbitkan"}</button>
-      <button class="btn btn-outline btn-sm" data-del="${g.id}" style="color:#dc2626">Hapus</button>
+      ${canPublish() ? `<button class="btn btn-outline btn-sm" data-pub="${g.id}">${g.status === "published" || g.is_published ? "Sembunyikan" : "Terbitkan"}</button>` : ""}
+      ${canDelete() ? `<button class="btn btn-outline btn-sm" data-del="${g.id}" style="color:#dc2626">Hapus</button>` : ""}
     </td>
   </tr>`).join("");
   tbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editGaleri(b.dataset.edit)));
