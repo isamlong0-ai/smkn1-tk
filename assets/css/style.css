@@ -270,13 +270,21 @@ textarea { min-height: 120px; resize: vertical; }
 .related-item .ri-date { font-size: 11.5px; color: var(--muted); }
 
 /* ----- Checkbox rapi ----- */
-.check-grid { display: block; width: 100%; max-width: 100%; }
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2px 14px;
+  width: 100%;
+  max-width: 100%;
+}
 .check-grid label {
-  display: block !important;
-  position: relative;
+  display: grid !important;
+  grid-template-columns: 16px 1fr;
+  align-items: center;
+  gap: 8px;
   width: 100% !important;
   margin: 0 !important;
-  padding: 6px 4px 6px 28px !important;
+  padding: 6px 4px !important;
   font-size: 13px !important;
   font-weight: 400 !important;
   line-height: 1.4;
@@ -287,8 +295,10 @@ textarea { min-height: 120px; resize: vertical; }
 .check-grid label:hover { background: #f8fafc; }
 .check-grid label span { display: inline !important; white-space: normal; }
 .check-grid input[type="checkbox"] {
-  position: absolute; left: 2px; top: 7px;
-  margin: 0 !important; accent-color: var(--emerald);
+  position: static !important;
+  width: 16px;
+  margin: 0 !important;
+  accent-color: var(--emerald);
 }
 
 /* ----- Ikon program keahlian ----- */
