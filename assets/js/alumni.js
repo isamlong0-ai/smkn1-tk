@@ -1,5 +1,6 @@
 import { CONFIG } from "./config.js";
-import { getInfo, listDaftar, listAlumni, saveAlumni } from "./api.js?v=14";
+import { getInfo, listDaftar, listAlumni, saveAlumni, saveLulusan } from "./api.js?v=15";
+import { DATA_DIRI, AKTIFITAS, TRACK_FORMS, renderField, collectFields } from "./tracer-config.js?v=1";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -93,6 +94,85 @@ async function initAlumniForm() {
   });
 }
 
+let tracerData = {};
+
+function renderStep1() {
+  const wrap = $("#tracerStep1");
+  wrap.innerHTML = `<form id="tracerForm1"><div class="form-grid">
+    ${DATA_DIRI.map(f => renderField(f, tracerData[f.key] || "")).join("")}
+    <div class="full"><h4 style="margin:8px 0 0;color:var(--navy)">Aktivitas Lulusan</h4></div>
+    ${AKTIFITAS.map(f => renderField(f, tracerData.aktifitas?.[f.key] || "")).join("")}
+  </div><div class="actions"><button class="btn btn-primary" type="submit">Lanjut</button></div></form>`;
+  $("#tracerForm1").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const form = e.target;
+    DATA_DIRI.forEach(f => { tracerData[f.key] = (form.elements[f.key]?.value || "").trim(); });
+    tracerData.aktifitas = collectFields(form, AKTIFITAS);
+    $("#tracerStep1").style.display = "none";
+    renderStepTrack();
+  });
+}
+
+function renderStepTrack() {
+  const wrap = $("#tracerStepTrack");
+  wrap.style.display = "";
+  const tracks = [
+    ["kuliah", "🎓", "Kuliah", "Melanjutkan studi di perguruan tinggi"],
+    ["bekerja", "💼", "Bekerja", "Bekerja/bekerja + umpan balik"],
+    ["wirausaha", "🚀", "Berwirausaha", "Menjalankan usaha sendiri"],
+  ];
+  wrap.innerHTML = `<h4 style="color:var(--navy)">Pilih Aktivitas Saat Ini</h4><p style="color:var(--muted);font-size:13px">Jawaban ini menentukan form lanjutan yang harus diisi.</p>
+    <div class="dash-grid">${tracks.map(([k, ic, t, d]) => `<div class="dash-card" data-track="${k}"><div class="ic">${ic}</div><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>`;
+  wrap.querySelectorAll("[data-track]").forEach(el => el.addEventListener("click", () => {
+    tracerData.track = el.dataset.track;
+    wrap.style.display = "none";
+    renderStep2();
+  }));
+}
+
+function renderStep2() {
+  const wrap = $("#tracerStep2");
+  wrap.style.display = "";
+  const cfg = TRACK_FORMS[tracerData.track];
+  wrap.innerHTML = `<h3 style="color:var(--navy)">${cfg.title}</h3><form id="tracerForm2"><div class="form-grid">
+    ${cfg.fields.map(f => renderField(f, tracerData.detail?.[f.key] || "")).join("")}
+  </div><div class="actions">
+    <button class="btn btn-outline" type="button" id="tracerKembali">Kembali</button>
+    <button class="btn btn-primary" type="submit">Kirim Data Lulusan</button>
+  </div></form>`;
+  $("#tracerKembali").addEventListener("click", () => {
+    wrap.style.display = "none";
+    $("#tracerStep1").style.display = "";
+    renderStep1();
+  });
+  $("#tracerForm2").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const detail = collectFields(e.target, cfg.fields);
+    const payload = {
+      nama: tracerData.nama,
+      tahun_lulus: parseInt(tracerData.tahun_lulus, 10),
+      jurusan: tracerData.jurusan,
+      status_perkawinan: tracerData.status_perkawinan || null,
+      provinsi: tracerData.provinsi || null,
+      kabupaten: tracerData.kabupaten || null,
+      email: tracerData.email || null,
+      whatsapp: tracerData.whatsapp || null,
+      aktifitas: tracerData.aktifitas || {},
+      track: tracerData.track,
+      detail: detail,
+      umpan_balik: tracerData.track === "bekerja" ? detail : {},
+    };
+    try {
+      await saveLulusan(payload);
+      $("#tracerStep2").style.display = "none";
+      $("#tracerSukses").style.display = "";
+      $("#tracerSukses").textContent = "Terima kasih! Data lulusan berhasil dikirim dan akan diverifikasi admin.";
+      tracerData = {};
+      renderStep1();
+    } catch (err) { toast(err.message || "Gagal mengirim data", "err"); }
+  });
+}
+
 async function main() {
   // tabs
   $$("#alumniTabs .tab").forEach(t => t.addEventListener("click", () => {
@@ -105,6 +185,15 @@ async function main() {
   try {
     const info = await getInfo();
     if (info.logo_url) { const lg = $("#navLogo"); if (lg) lg.src = info.logo_url; }
+    const lw = $("#lulusanFormWrap");
+    if (lw) {
+      if (info.lulusan_form_aktif === false) {
+        lw.style.display = "none";
+        $("#lulusanFormStatus").textContent = "Formulir Data Lulusan sedang ditutup oleh admin.";
+      } else {
+        $("#lulusanFormStatus").textContent = "Isi data diri, lalu pilih aktivitas untuk melanjutkan.";
+      }
+    }
     const wrap = $("#alumniFormWrap");
     if (info.alumni_form_aktif === false) {
       wrap.style.display = "none";
@@ -115,6 +204,7 @@ async function main() {
   } catch (e) {}
   initAlumniFilter();
   await initAlumniForm();
+  renderStep1();
   await muatAlumni();
   // hamburger
   $("#hamburger").addEventListener("click", () => $("#menu").classList.toggle("open"));

@@ -5,11 +5,12 @@ import {
   listBerita, getBerita, saveBerita, deleteBerita,
   listDaftar, saveDaftar, deleteDaftar,
   listAlumni, listAlumniPage, saveAlumni, deleteAlumni,
+  listLulusan, deleteLulusan, lulusanStatistik,
   listGaleri, saveGaleri, deleteGaleri,
   uploadGambar, compressImage,
   listUsers, createUser, deleteUser, resetUserPassword,
   supabase,
-} from "./api.js?v=14";
+} from "./api.js?v=15";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -54,7 +55,7 @@ async function guard() {
     $$(".admin-only, [data-panel='info'], [data-panel='daftar'], [data-panel='pengguna'], [data-panel='alumni'], [data-panel='galeri'], [data-panel='profil']").forEach(el => el.style.display = "none");
   } else if (role === "admin_alumni") {
     $$(".side-link, .admin-only").forEach(el => el.style.display = "none");
-    $$("[data-panel='alumni'], [data-panel='akun']").forEach(el => el.style.display = "");
+    $$("[data-panel='alumni'], [data-panel='lulusan'], [data-panel='akun']").forEach(el => el.style.display = "");
     setActivePanel("alumni");
   } else if (role !== "superadmin" && role !== "admin") {
     // admin_web: sembunyikan pengguna (hanya superadmin)
@@ -509,6 +510,80 @@ async function simpanGaleri() {
   } catch (e) { toast(e.message, "err"); }
 }
 
+// ---------- LULUSAN / TRACER ----------
+function barChart(items, color = "#10b981") {
+  if (!items.length) return "<p style='color:var(--muted)'>Belum ada data.</p>";
+  const max = Math.max(...items.map(i => i.value), 1);
+  return items.map(i => `<div style="margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span>${escapeHtml(i.label)}</span><strong>${i.value}</strong></div>
+    <div style="background:#e2e8f0;border-radius:6px;height:10px;overflow:hidden"><div style="height:100%;width:${Math.round(i.value / max * 100)}%;background:${color}"></div></div>
+  </div>`).join("");
+}
+
+async function muatLulusan() {
+  try {
+    const info = await getInfo();
+    if (info) $("#lulusanFormAktif").checked = info.lulusan_form_aktif !== false;
+    const rows = await listLulusan();
+    const tbody = $("#tblLulusan tbody");
+    tbody.innerHTML = rows.map(r => `<tr>
+      <td>${escapeHtml(r.nama)}</td>
+      <td>${r.tahun_lulus || "-"}</td>
+      <td>${escapeHtml(r.jurusan || "-")}</td>
+      <td>${escapeHtml(r.track)}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" data-unduh="${r.id}">Unduh</button>
+        <button class="btn btn-outline btn-sm" data-hapus="${r.id}" style="color:#dc2626">Hapus</button>
+      </td>
+    </tr>`).join("");
+    tbody.querySelectorAll("[data-unduh]").forEach(b => b.addEventListener("click", () => unduhLulusan(rows.find(x => x.id === b.dataset.unduh))));
+    tbody.querySelectorAll("[data-hapus]").forEach(b => b.addEventListener("click", async () => {
+      if (!confirm("Hapus data lulusan ini?")) return;
+      try { await deleteLulusan(b.dataset.hapus); toast("Data dihapus", "ok"); await muatLulusan(); }
+      catch (e) { toast(e.message, "err"); }
+    }));
+
+    const stats = await lulusanStatistik();
+    const umum = { kuliah: 0, bekerja: 0, wirausaha: 0 };
+    stats.forEach(s => { if (umum[s.track] !== undefined) umum[s.track] += Number(s.jumlah); });
+    $("#chartUmum").innerHTML = barChart([
+      { label: "Kuliah", value: umum.kuliah }, { label: "Bekerja", value: umum.bekerja }, { label: "Berwirausaha", value: umum.wirausaha }
+    ], "#10b981");
+    const jur = {};
+    stats.forEach(s => { jur[s.jurusan] = jur[s.jurusan] || { kuliah: 0, bekerja: 0, wirausaha: 0 }; jur[s.jurusan][s.track] = Number(s.jumlah); });
+    $("#chartJurusan").innerHTML = Object.keys(jur).map(j => `<div style="margin-bottom:18px"><h4 style="margin:0 0 8px;color:var(--navy);font-size:14px">${escapeHtml(j)}</h4>${barChart([
+      { label: "Kuliah", value: jur[j].kuliah }, { label: "Bekerja", value: jur[j].bekerja }, { label: "Berwirausaha", value: jur[j].wirausaha }
+    ], "#3b82f6")}</div>`).join("");
+  } catch (e) { toast("Gagal memuat data lulusan", "err"); }
+}
+
+function pasangan(label, value) {
+  if (value === undefined || value === null || value === "") return "";
+  const val = Array.isArray(value) ? value.join(", ") : (typeof value === "object" ? JSON.stringify(value) : value);
+  return `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(val)}</td></tr>`;
+}
+
+async function unduhLulusan(r) {
+  if (!r) return;
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Data Lulusan - ${escapeHtml(r.nama)}</title></head><body>
+  <h2>Data Lulusan: ${escapeHtml(r.nama)}</h2>
+  <h3>Data Diri</h3><table border="1" cellpadding="6">
+  ${pasangan("Nama", r.nama)}${pasangan("Tahun Lulus", r.tahun_lulus)}${pasangan("Jurusan", r.jurusan)}
+  ${pasangan("Status Perkawinan", r.status_perkawinan)}${pasangan("Provinsi", r.provinsi)}${pasangan("Kab/Kota", r.kabupaten)}
+  ${pasangan("Email", r.email)}${pasangan("WhatsApp", r.whatsapp)}
+  </table>
+  <h3>Aktivitas</h3><table border="1" cellpadding="6">${Object.entries(r.aktifitas || {}).map(([k,v]) => pasangan(k, v)).join("")}</table>
+  <h3>Aktivitas Lanjutan (${escapeHtml(r.track)})</h3><table border="1" cellpadding="6">${Object.entries(r.detail || {}).map(([k,v]) => pasangan(k, v)).join("")}</table>
+  <h3>Umpan Balik</h3><table border="1" cellpadding="6">${Object.entries(r.umpan_balik || {}).map(([k,v]) => pasangan(k, v)).join("")}</table>
+  </body></html>`;
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `lulusan-${(r.nama || "data").toLowerCase().replace(/\s+/g, "-")}.html`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 // ---------- AKUN ----------
 async function gantiPassword() {
   const lama = $("#pLama").value, baru = $("#pBaru").value, konf = $("#pKonf").value;
@@ -578,6 +653,13 @@ async function main() {
   });
   $("#btnGantiPass").addEventListener("click", gantiPassword);
   $("#btnSimpanProfil").addEventListener("click", simpanProfilDetail);
+  $("#lulusanFormAktif").addEventListener("change", async (e) => {
+    try {
+      const info = await getInfo();
+      await updateInfo({ lulusan_form_aktif: e.target.checked });
+      toast("Status formulir lulusan diubah", "ok");
+    } catch (err) { toast(err.message, "err"); }
+  });
   $("#btnSimpanAlumni").addEventListener("click", simpanAlumni);
   $("#btnSimpanGaleri").addEventListener("click", simpanGaleri);
   $("#btnResetGaleri").addEventListener("click", resetGaleri);
@@ -590,6 +672,7 @@ async function main() {
   await muatDaftarTable();
   await muatAlumniTable();
   await muatGaleriTable();
+  await muatLulusan();
   if (role === "superadmin" || role === "admin") await muatUsers();
   // default panel berita
 }

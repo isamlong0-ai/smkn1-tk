@@ -50,6 +50,7 @@
     <div class="tabs" id="alumniTabs">
       <button class="tab active" data-tab="formulir">Formulir Alumni</button>
       <button class="tab" data-tab="data">Data Alumni</button>
+      <button class="tab" data-tab="lulusan">Data Lulusan</button>
     </div>
 
     <div class="tab-panel active" id="panel-formulir">
@@ -90,6 +91,17 @@
       </div>
       <div class="news-grid" id="alumniGrid"></div>
     </div>
+
+    <div class="tab-panel" id="panel-lulusan" style="display:none">
+      <div id="lulusanFormWrap" class="card" style="padding:20px">
+        <h3 style="margin-top:0">Data Lulusan</h3>
+        <div id="lulusanFormStatus" style="color:var(--muted);font-size:13px;margin-bottom:14px"></div>
+        <div id="tracerStep1"></div>
+        <div id="tracerStepTrack" style="display:none"></div>
+        <div id="tracerStep2" style="display:none"></div>
+        <div id="tracerSukses" style="display:none;color:var(--emerald-2);font-weight:600;margin-top:14px"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -120,6 +132,6 @@
 </footer>
 
 <div id="toastWrap"></div>
-<script type="module" src="assets/js/alumni.js?v=6"></script>
+<script type="module" src="assets/js/alumni.js?v=7"></script>
 </body>
 </html>

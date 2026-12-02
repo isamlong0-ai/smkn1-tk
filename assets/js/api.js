@@ -239,3 +239,23 @@ export async function deleteGaleri(id) {
   const { error } = await supabase.from("web_galeri").delete().eq("id", id);
   if (error) throw error;
 }
+
+// ---------- Tracer / Data Lulusan ----------
+export async function saveLulusan(payload) {
+  const { error } = await supabase.from("lulusan").insert(payload);
+  if (error) throw error;
+}
+export async function listLulusan() {
+  const { data, error } = await supabase.from("lulusan").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  return data || [];
+}
+export async function deleteLulusan(id) {
+  const { error } = await supabase.from("lulusan").delete().eq("id", id);
+  if (error) throw error;
+}
+export async function lulusanStatistik() {
+  const { data, error } = await supabaseAnon.rpc("lulusan_statistik");
+  if (error) throw error;
+  return data || [];
+}

@@ -25,6 +25,7 @@
       <div class="side-link" data-panel="profil">🏫 Profil Detail</div>
       <div class="side-link" data-panel="daftar">📋 Daftar (Jurusan/Fasilitas/Ekskul/Agenda)</div>
       <div class="side-link" data-panel="alumni">🎓 Alumni</div>
+      <div class="side-link" data-panel="lulusan">📋 Data Lulusan</div>
       <div class="side-link admin-only" data-panel="pengguna">👥 Pengguna</div>
       <div class="side-link" data-panel="akun">🔑 Akun</div>
       <div style="margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1)">
@@ -239,6 +240,25 @@
         </table>
       </section>
 
+      <!-- LULUSAN -->
+      <section class="panel" id="panel-lulusan">
+        <h2>Data Lulusan (Tracer Study)</h2>
+        <p style="color:var(--muted);margin-top:-6px">Rekap jawaban lulusan, grafik, dan unduhan per orang.</p>
+        <div class="card" style="padding:18px;margin-bottom:18px">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600">
+            <input type="checkbox" id="lulusanFormAktif"> Aktifkan formulir Data Lulusan di halaman Alumni
+          </label>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:18px">
+          <div class="card" style="padding:18px"><h3 style="margin-top:0">Umum</h3><div id="chartUmum"></div></div>
+          <div class="card" style="padding:18px"><h3 style="margin-top:0">Per Jurusan</h3><div id="chartJurusan"></div></div>
+        </div>
+        <table class="table" id="tblLulusan">
+          <thead><tr><th>Nama</th><th>Tahun</th><th>Jurusan</th><th>Track</th><th>Aksi</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
       <!-- ALUMNI -->
       <section class="panel" id="panel-alumni">
         <h2>Alumni</h2>
@@ -323,6 +343,6 @@
   </div>
 
   <script type="module" src="assets/js/idle.js?v=1"></script>
-  <script type="module" src="assets/js/admin-web.js?v=15"></script>
+  <script type="module" src="assets/js/admin-web.js?v=16"></script>
 </body>
 </html>
