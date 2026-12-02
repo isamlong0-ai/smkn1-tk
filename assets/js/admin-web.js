@@ -6,10 +6,10 @@ import {
   listDaftar, saveDaftar, deleteDaftar,
   listAlumni, listAlumniPage, saveAlumni, deleteAlumni,
   listGaleri, saveGaleri, deleteGaleri,
-  uploadGambar,
+  uploadGambar, compressImage,
   listUsers, createUser, deleteUser, resetUserPassword,
   supabase,
-} from "./api.js?v=10";
+} from "./api.js?v=11";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -487,7 +487,10 @@ async function simpanGaleri() {
   try {
     const urls = $("#gUrl").value.split("\n").map(s => s.trim()).filter(Boolean);
     const files = Array.from($("#gFile").files || []);
-    for (const file of files) urls.push(await uploadGambar(file, "galeri"));
+    for (const file of files) {
+      const resized = await compressImage(file, 1600, 1200, 0.82);
+      urls.push(await uploadGambar(resized, "galeri"));
+    }
     const payload = {
       judul: $("#gJudul").value.trim() || null,
       kategori: $("#gKategori").value.trim() || null,
@@ -544,21 +547,23 @@ async function main() {
   $("#iHeroFile").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { toast("Ukuran gambar maksimal 2 MB", "err"); return; }
+    if (file.size > 10 * 1024 * 1024) { toast("Ukuran file maksimal 10 MB", "err"); return; }
     try {
-      const url = await uploadGambar(file, "info");
+      const resized = await compressImage(file, 1920, 1080, 0.82);
+      const url = await uploadGambar(resized, "info");
       $("#iHero").value = url;
-      toast("Gambar hero diunggah", "ok");
+      toast("Gambar hero diunggah & disesuaikan otomatis", "ok");
     } catch (err) { toast(err.message || "Gagal mengunggah", "err"); }
   });
   $("#iLogoFile").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > 500 * 1024) { toast("Ukuran logo maksimal 500 KB", "err"); return; }
+    if (file.size > 5 * 1024 * 1024) { toast("Ukuran file maksimal 5 MB", "err"); return; }
     try {
-      const url = await uploadGambar(file, "info");
+      const resized = await compressImage(file, 400, 400, 0.9);
+      const url = await uploadGambar(resized, "info");
       $("#iLogo").value = url;
-      toast("Logo diunggah", "ok");
+      toast("Logo diunggah & disesuaikan otomatis", "ok");
     } catch (err) { toast(err.message || "Gagal mengunggah", "err"); }
   });
   $("#btnSimpanDaftar").addEventListener("click", simpanDaftar);
