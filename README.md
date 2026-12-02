@@ -21,6 +21,7 @@ Proyek ini berisi dua modul:
 - **Superadmin**: akses penuh kedua dashboard (Website + SPMB) + kelola akun.
 - **Admin Website** (`admin_web`): hanya dashboard Website Sekolah (berita, informasi, daftar).
 - **Admin SPMB** (`admin_spmb`): hanya dashboard SPMB (data calon siswa, pengumuman, konten SPMB).
+- **Admin Alumni** (`admin_alumni`): hanya tab **Alumni** di dashboard Website Sekolah.
 - **Editor**: hanya bisa menambah/edit/hapus/publish **berita** di Website Sekolah.
 
 ## Menjalankan lokal

@@ -51,12 +51,21 @@ async function guard() {
   role = await webRole();
   if (role === "admin_spmb") { location.href = "spmb/admin.html"; return null; }
   if (role === "editor") {
-    $$(".admin-only, [data-panel='info'], [data-panel='daftar'], [data-panel='pengguna']").forEach(el => el.style.display = "none");
+    $$(".admin-only, [data-panel='info'], [data-panel='daftar'], [data-panel='pengguna'], [data-panel='alumni'], [data-panel='galeri'], [data-panel='profil']").forEach(el => el.style.display = "none");
+  } else if (role === "admin_alumni") {
+    $$(".side-link, .admin-only").forEach(el => el.style.display = "none");
+    $$("[data-panel='alumni'], [data-panel='akun']").forEach(el => el.style.display = "");
+    setActivePanel("alumni");
   } else if (role !== "superadmin" && role !== "admin") {
     // admin_web: sembunyikan pengguna (hanya superadmin)
     $$(".admin-only, [data-panel='pengguna']").forEach(el => el.style.display = "none");
   }
   return s;
+}
+
+function setActivePanel(name) {
+  $$(".side-link").forEach(x => x.classList.toggle("active", x.dataset.panel === name));
+  $$(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + name));
 }
 
 function initTabs() {

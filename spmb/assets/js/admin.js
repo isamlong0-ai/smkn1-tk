@@ -43,7 +43,7 @@ async function initAuth() {
     const role = r?.role;
     if (role && !["superadmin","admin","admin_spmb"].includes(role)) {
       // bukan admin SPMB -> arahkan ke dashboard website (jika punya akses) atau login
-      if (["admin_web","editor"].includes(role)) window.location.href = "../dashboard.html";
+      if (["admin_web","admin_alumni","editor"].includes(role)) window.location.href = "../dashboard.html";
       else window.location.href = "../akses.html";
       return;
     }

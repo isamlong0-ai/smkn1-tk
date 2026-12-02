@@ -10,7 +10,7 @@ async function renderChooser(user) {
   $("#userEmail").textContent = user.email;
   const role = await webRole();
   const cards = [];
-  const canWeb = ["superadmin","admin","admin_web","editor"].includes(role);
+  const canWeb = ["superadmin","admin","admin_web","admin_alumni","editor"].includes(role);
   const canSpmb = ["superadmin","admin","admin_spmb"].includes(role);
   if (canWeb) cards.push({ ic: "🌐", title: "Website Sekolah", desc: "Berita, informasi, profil, dan kontak sekolah.", href: "dashboard.html" });
   if (canSpmb) cards.push({ ic: "🎓", title: "SPMB", desc: "Data calon siswa, pengumuman, dan konten SPMB.", href: "spmb/admin.html" });

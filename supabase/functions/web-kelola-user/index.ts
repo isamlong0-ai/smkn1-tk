@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       const newRole = String(body?.role || "editor");
       if (!email || !password) return json({ error: "Email dan password wajib" }, 400);
       if (password.length < 8) return json({ error: "Password minimal 8 karakter" }, 400);
-      if (!["editor","admin_web","admin_spmb"].includes(newRole)) return json({ error: "Role tidak valid" }, 400);
+      if (!["editor","admin_web","admin_spmb","admin_alumni"].includes(newRole)) return json({ error: "Role tidak valid" }, 400);
       const { data, error } = await admin.auth.admin.createUser({
         email,
         password,
