@@ -273,7 +273,7 @@ async function simpanDaftar() {
 
 // ---------- PENGGUNA ----------
 async function muatUsers() {
-  if (role !== "admin") return;
+  if (role !== "superadmin" && role !== "admin") return;
   try {
     const res = await listUsers();
     const users = res?.users || res?.data || [];
@@ -576,7 +576,7 @@ async function main() {
   await muatDaftarTable();
   await muatAlumniTable();
   await muatGaleriTable();
-  if (role === "admin") await muatUsers();
+  if (role === "superadmin" || role === "admin") await muatUsers();
   // default panel berita
 }
 
