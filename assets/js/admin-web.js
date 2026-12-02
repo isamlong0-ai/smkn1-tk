@@ -9,7 +9,7 @@ import {
   uploadGambar, compressImage,
   listUsers, createUser, deleteUser, resetUserPassword,
   supabase,
-} from "./api.js?v=11";
+} from "./api.js?v=12";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));

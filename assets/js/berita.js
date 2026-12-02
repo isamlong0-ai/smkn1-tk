@@ -1,4 +1,4 @@
-import { getInfo, getBerita, listBerita } from "./api.js?v=11";
+import { getInfo, getBerita, listBerita } from "./api.js?v=12";
 
 const $ = (s, r = document) => r.querySelector(s);
 function toast(msg, type = "") {
