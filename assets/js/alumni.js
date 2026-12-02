@@ -208,6 +208,18 @@ async function main() {
   try {
     const info = await getInfo();
     if (info.logo_url) { const lg = $("#navLogo"); if (lg) lg.src = info.logo_url; }
+    const hero = $("#heroAlumni");
+    if (hero) {
+      if (info.hero_url) {
+        hero.classList.add("has-image");
+        hero.style.backgroundImage = `url("${info.hero_url}")`;
+        hero.style.backgroundSize = "cover";
+        hero.style.backgroundPosition = "center bottom";
+      } else {
+        hero.classList.remove("has-image");
+        hero.style.backgroundImage = "";
+      }
+    }
     const lw = $("#lulusanFormWrap");
     if (lw) {
       if (info.lulusan_form_aktif === false) {

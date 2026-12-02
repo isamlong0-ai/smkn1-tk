@@ -25,6 +25,13 @@ async function main() {
   try {
     const info = await getInfo();
     if (info.logo_url) { const lg = $("#navLogo"); if (lg) lg.src = info.logo_url; }
+    const hero = $("#heroProfil");
+    if (hero && info.hero_url) {
+      hero.classList.add("has-image");
+      hero.style.backgroundImage = `url("${info.hero_url}")`;
+      hero.style.backgroundSize = "cover";
+      hero.style.backgroundPosition = "center bottom";
+    }
     $("#psNama").textContent = info.nama_sekolah || "Profil Sekolah";
     const d = info.detail || {};
     const content = $("#psContent");
