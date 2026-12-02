@@ -97,7 +97,7 @@ export async function deleteDaftar(id) {
   if (error) throw error;
 }
 
-export function compressImage(file, maxW = 1920, maxH = 1080, quality = 0.82, crop = true) {
+export function compressImage(file, maxW = 1920, maxH = 1080, quality = 0.82, crop = true, mime = "image/jpeg") {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -129,11 +129,12 @@ export function compressImage(file, maxW = 1920, maxH = 1080, quality = 0.82, cr
       canvas.width = w; canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      const ext = mime === "image/png" ? "png" : "jpg";
       canvas.toBlob((blob) => {
         URL.revokeObjectURL(url);
         if (!blob) { reject(new Error("Gagal memproses gambar")); return; }
-        resolve(new File([blob], "gambar.jpg", { type: "image/jpeg" }));
-      }, "image/jpeg", quality);
+        resolve(new File([blob], `gambar.${ext}`, { type: mime }));
+      }, mime, quality);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Gagal membaca gambar")); };
     img.src = url;

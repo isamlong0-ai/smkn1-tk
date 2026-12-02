@@ -9,7 +9,7 @@ import {
   uploadGambar, compressImage,
   listUsers, createUser, deleteUser, resetUserPassword,
   supabase,
-} from "./api.js?v=12";
+} from "./api.js?v=13";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -560,7 +560,7 @@ async function main() {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { toast("Ukuran file maksimal 5 MB", "err"); return; }
     try {
-      const resized = await compressImage(file, 400, 400, 0.9);
+      const resized = await compressImage(file, 400, 400, 0.9, true, "image/png");
       const url = await uploadGambar(resized, "info");
       $("#iLogo").value = url;
       toast("Logo diunggah & disesuaikan otomatis", "ok");
