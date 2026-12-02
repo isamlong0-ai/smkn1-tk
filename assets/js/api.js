@@ -109,17 +109,22 @@ export async function uploadGambar(file, folder = "berita") {
 // ---------- Kelola akun via Edge Function ----------
 async function callUserMgmt(action, body = {}) {
   const session = await getSession();
-  const res = await fetch(CONFIG.USER_MGMT_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${session?.access_token || ""}`,
-    },
-    body: JSON.stringify({ action, ...body }),
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(json?.error || "Gagal memanggil layanan akun");
-  return json;
+  try {
+    const res = await fetch(CONFIG.USER_MGMT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${session?.access_token || ""}`,
+      },
+      body: JSON.stringify({ action, ...body }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.error || "Gagal memanggil layanan akun");
+    return json;
+  } catch (e) {
+    if (e.name === "TypeError") throw new Error("Layanan akun belum aktif. Deploy Edge Function 'web-kelola-user' di Supabase.");
+    throw e;
+  }
 }
 export async function listUsers() { return callUserMgmt("list"); }
 export async function createUser(email, password, role = "editor") { return callUserMgmt("create", { email, password, role }); }
