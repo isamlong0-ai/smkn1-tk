@@ -1,7 +1,7 @@
 import { CONFIG } from "./config.js";
 import { getInfo, listDaftar, listAlumni, saveAlumni, saveLulusan } from "./api.js?v=15";
 import { DATA_DIRI, AKTIFITAS, TRACK_FORMS, renderField, collectFields, kabupatenOptions } from "./tracer-config.js?v=3";
-import { addCaptcha, checkCaptcha } from "./captcha.js?v=1";
+import { addCaptcha, checkCaptcha } from "./captcha.js?v=2";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
