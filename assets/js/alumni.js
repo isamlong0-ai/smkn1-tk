@@ -1,6 +1,7 @@
 import { CONFIG } from "./config.js";
 import { getInfo, listDaftar, listAlumni, saveAlumni, saveLulusan } from "./api.js?v=15";
 import { DATA_DIRI, AKTIFITAS, TRACK_FORMS, renderField, collectFields, kabupatenOptions } from "./tracer-config.js?v=3";
+import { addCaptcha, checkCaptcha } from "./captcha.js?v=1";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -69,8 +70,10 @@ async function initAlumniForm() {
     const fallback = ["Teknik Komputer dan Jaringan","Akuntansi","Desain Komunikasi Visual","Manajemen Perkantoran","Teknik Kendaraan Ringan","Agribisnis Tanaman Pangan dan Hortikultura","Bisnis Retail"];
     sel.innerHTML = fallback.map(j => `<option value="${j}">${j}</option>`).join("");
   }
+  addCaptcha($("#alumniForm"));
   $("#alumniForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!checkCaptcha(e.target)) { toast("Verifikasi keamanan salah", "err"); return; }
     const payload = {
       nama: $("#aNama").value.trim(),
       tahun_lulus: parseInt($("#aTahun").value, 10),
@@ -162,6 +165,7 @@ function renderStep2() {
     <button class="btn btn-primary" type="submit">Kirim Data Lulusan</button>
   </div></form>`;
   bindWilayah(wrap);
+  addCaptcha($("#tracerForm2"));
   $("#tracerKembali").addEventListener("click", async () => {
     wrap.style.display = "none";
     $("#tracerStep1").style.display = "";
@@ -170,6 +174,7 @@ function renderStep2() {
   });
   $("#tracerForm2").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (!checkCaptcha(e.target)) { toast("Verifikasi keamanan salah", "err"); return; }
     const detail = collectFields(e.target, cfg.fields);
     const payload = {
       nama: tracerData.nama,
