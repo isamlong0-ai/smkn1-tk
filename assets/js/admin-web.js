@@ -30,6 +30,10 @@ let alumniPage = 1;
 
 function canPublish() { return role !== "editor"; }
 function canDelete() { return role !== "editor"; }
+function applyRolePermissions() {
+  if (role !== "editor") return;
+  $$("[data-pub], [data-del]").forEach(el => el.remove());
+}
 
 function renderPager(id, page, total, onChange) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -111,6 +115,7 @@ async function muatBeritaTable(page = beritaPage) {
   tbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => togglePubBerita(b.dataset.pub)));
   tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => hapusBerita(b.dataset.del)));
   renderPager("pagerBerita", beritaPage, count, p => muatBeritaTable(p));
+  applyRolePermissions();
 }
 
 function resetFormBerita() {
@@ -236,13 +241,14 @@ async function muatDaftarTable() {
     <td>${d.is_published ? "Terbit" : "Draft"}</td>
     <td>
       <button class="btn btn-outline btn-sm" data-edit="${d.id}">Edit</button>
-      <button class="btn btn-outline btn-sm" data-pub="${d.id}">${d.is_published ? "Nonaktifkan" : "Aktifkan"}</button>
-      <button class="btn btn-outline btn-sm" data-del="${d.id}" style="color:#dc2626">Hapus</button>
+      ${canPublish() ? `<button class="btn btn-outline btn-sm" data-pub="${d.id}">${d.is_published ? "Nonaktifkan" : "Aktifkan"}</button>` : ""}
+      ${canDelete() ? `<button class="btn btn-outline btn-sm" data-del="${d.id}" style="color:#dc2626">Hapus</button>` : ""}
     </td>
   </tr>`).join("");
   tbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editDaftar(b.dataset.edit)));
   tbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => togglePubDaftar(b.dataset.pub)));
   tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => hapusDaftar(b.dataset.del)));
+  applyRolePermissions();
 }
 async function editDaftar(id) {
   const items = await listDaftar();
@@ -344,6 +350,7 @@ async function muatAlumniTable(page = alumniPage) {
   tbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => togglePubAlumni(b.dataset.pub)));
   tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => hapusAlumni(b.dataset.del)));
   renderPager("pagerAlumni", alumniPage, count, p => muatAlumniTable(p));
+  applyRolePermissions();
   try {
     const semua = await listAlumni();
     const labels = { kuliah: "Kuliah", kerja: "Bekerja", wirausaha: "Wirausaha", mencari: "Mencari", lainnya: "Lainnya", belum_dilacak: "Belum Dilacak" };
@@ -471,6 +478,7 @@ async function muatGaleriTable(page = galeriPage) {
   tbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => togglePubGaleri(b.dataset.pub)));
   tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => hapusGaleri(b.dataset.del)));
   renderPager("pagerGaleri", galeriPage, count, p => muatGaleriTable(p));
+  applyRolePermissions();
 }
 async function editGaleri(id) {
   const { data } = await listGaleri({ limit: 100, offset: 0, publishedOnly: false });
