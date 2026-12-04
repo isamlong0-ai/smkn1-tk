@@ -311,10 +311,12 @@ async function muatUsers() {
       <td>${escapeHtml(u.role || "user")}</td>
       <td>${u.created_at ? new Date(u.created_at).toLocaleDateString("id-ID") : "-"}</td>
       <td>
-        ${u.role !== "admin" ? `<button class="btn btn-outline btn-sm" data-reset="${u.id}">Reset Pass</button>
-        <button class="btn btn-outline btn-sm" data-del="${u.id}" style="color:#dc2626">Hapus</button>` : "-"}
+        <button class="btn btn-outline btn-sm" data-edit-role="${u.id}" data-current="${u.role || "user"}">Edit</button>
+        ${u.role !== "superadmin" && u.role !== "admin" ? `<button class="btn btn-outline btn-sm" data-reset="${u.id}">Reset Pass</button>
+        <button class="btn btn-outline btn-sm" data-del="${u.id}" style="color:#dc2626">Hapus</button>` : ""}
       </td>
     </tr>`).join("");
+    tbody.querySelectorAll("[data-edit-role]").forEach(b => b.addEventListener("click", () => openRoleModal(b.dataset.editRole, b.dataset.current)));
     tbody.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", async () => {
       const pw = prompt("Password baru (min 8 karakter):");
       if (!pw) return;
@@ -327,6 +329,36 @@ async function muatUsers() {
       catch (e) { toast(e.message, "err"); }
     }));
   } catch (e) { toast(e.message, "err"); }
+}
+
+function openRoleModal(id, currentRole) {
+  const roles = ["superadmin", "admin_web", "admin_spmb", "admin_alumni", "editor"];
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop open";
+  backdrop.innerHTML = `<div class="modal" style="max-width:380px">
+    <div class="modal-head"><h3>Edit Peran</h3><button class="modal-close" id="roleClose">&times;</button></div>
+    <div class="modal-body">
+      <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px">Peran</label>
+      <select class="input" id="roleSelect">${roles.map(r => `<option value="${r}" ${r === currentRole ? "selected" : ""}>${r}</option>`).join("")}</select>
+      <div class="actions"><button class="btn btn-primary" id="roleSave">Simpan</button></div>
+    </div>
+  </div>`;
+  document.body.appendChild(backdrop);
+  const close = () => backdrop.remove();
+  backdrop.querySelector("#roleClose").addEventListener("click", close);
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+  backdrop.querySelector("#roleSave").addEventListener("click", async () => {
+    const newRole = backdrop.querySelector("#roleSelect").value;
+    try {
+      const session = await getSession();
+      if (session?.user?.id === id && newRole !== "superadmin") { toast("Tidak bisa menurunkan diri sendiri", "err"); return; }
+      const { error } = await supabase.from("web_roles").upsert({ user_id: id, role: newRole }, { onConflict: "user_id" });
+      if (error) throw error;
+      toast("Peran diubah", "ok");
+      close();
+      await muatUsers();
+    } catch (e) { toast(e.message, "err"); }
+  });
 }
 
 // ---------- ALUMNI ----------
