@@ -8,6 +8,12 @@ function toast(msg, type = "") {
 }
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
+function setMeta(attr, name, content) {
+  let el = document.querySelector(`meta[${attr}="${name}"]`);
+  if (!el) { el = document.createElement("meta"); el.setAttribute(attr, name); document.head.appendChild(el); }
+  el.setAttribute("content", content || "");
+}
+
 async function main() {
   const id = new URLSearchParams(location.search).get("id");
   const wrap = $("#beritaDetail");
@@ -27,6 +33,23 @@ async function main() {
       <div class="isi" style="white-space:pre-line;color:var(--ink-2);font-size:16px;line-height:1.8">${escapeHtml(b.isi || b.ringkasan || "")}</div>
     `;
     document.title = (b.judul || "Berita") + " — SMKN 1 Teluk Keramat";
+    const title = b.judul || "Berita";
+    const desc = (b.ringkasan || b.isi || "").toString().replace(/\s+/g, " ").trim().slice(0, 200);
+    const image = (Array.isArray(b.fotos) && b.fotos[0]) || b.gambar_url || "https://smkn1telukkeramat.sch.id/assets/img/favicon/android-chrome-512x512.png";
+    const url = location.href;
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", desc);
+    setMeta("property", "og:image", image);
+    setMeta("property", "og:url", url);
+    setMeta("property", "og:type", "article");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", desc);
+    setMeta("name", "twitter:image", image);
+    // canonical
+    let canon = document.querySelector('link[rel="canonical"]');
+    if (!canon) { canon = document.createElement("link"); canon.setAttribute("rel","canonical"); document.head.appendChild(canon); }
+    canon.setAttribute("href", url);
     // related
     try {
       const { data } = await listBerita({ kategori: b.kategori, limit: 4, publishedOnly: true });
