@@ -96,6 +96,7 @@ h2.sec-title { font-size: 30px; margin: 6px 0 10px; color: var(--navy); }
 .hero-stat:last-child { border-bottom: none; }
 .hero-stat span { color: #cbd5e1; font-size: 14px; }
 .hero-stat strong { font-size: 18px; }
+.hero-stat strong.akreditasi-badge { color: #a7f3d0; }
 
 /* ----- Cards ----- */
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: transform .18s, box-shadow .18s; }
