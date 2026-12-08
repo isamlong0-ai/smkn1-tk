@@ -24,6 +24,7 @@ function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":
 
 let role = null;
 let previewConfirmed = false;
+let previewConfirmedGaleri = false;
 const PAGE_SIZE = 10;
 let beritaPage = 1;
 let galeriPage = 1;
@@ -563,7 +564,7 @@ async function editGaleri(id) {
 function resetGaleri() {
   $("#gId").value = ""; $("#gJudul").value = ""; $("#gKategori").value = "";
   $("#gTanggal").value = new Date().toISOString().slice(0,10); $("#gStatus").value = "draft";
-  $("#gUrl").value = ""; $("#gFile").value = "";
+  $("#gUrl").value = ""; $("#gFile").value = ""; previewConfirmedGaleri = false;
   $("#formGaleriTitle").textContent = "Tambah Foto";
 }
 async function togglePubGaleri(id) {
@@ -579,8 +580,29 @@ async function hapusGaleri(id) {
   try { await deleteGaleri(id); toast("Foto dihapus", "ok"); await muatGaleriTable(); }
   catch (e) { toast(e.message, "err"); }
 }
+function pendingGaleriImages() {
+  const urls = $("#gUrl").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const files = Array.from($("#gFile").files || []).map(f => URL.createObjectURL(f));
+  return [...urls, ...files];
+}
+
+function previewGaleri() {
+  $("#previewGaleriJudul").textContent = $("#gJudul").value.trim() || "Foto";
+  $("#previewGaleriMeta").innerHTML = `<span class="badge cat">${escapeHtml($("#gKategori").value.trim() || "Umum")}</span><span>${$("#gTanggal").value ? new Date($("#gTanggal").value).toLocaleDateString("id-ID") : ""}</span>`;
+  const imgs = pendingGaleriImages();
+  $("#previewGaleriFotos").innerHTML = imgs.length
+    ? imgs.map(src => `<img src="${src}" style="width:100%;border-radius:8px;object-fit:cover;aspect-ratio:4/3" loading="lazy">`).join("")
+    : `<p style="color:var(--muted);font-size:13px">Belum ada foto.</p>`;
+  $("#btnPublishFromPreviewGaleri").style.display = canPublish() ? "" : "none";
+  $("#modalPreviewGaleri").classList.add("open");
+}
+
 async function simpanGaleri() {
   try {
+    if ($("#gStatus").value === "published" && !previewConfirmedGaleri) {
+      toast("Lihat pratinjau dulu sebelum menerbitkan", "err");
+      return;
+    }
     const urls = $("#gUrl").value.split("\n").map(s => s.trim()).filter(Boolean);
     const files = Array.from($("#gFile").files || []);
     for (const file of files) {
@@ -808,6 +830,16 @@ async function main() {
   $("#btnExportAlumni").addEventListener("click", eksporAlumni);
   $("#btnSimpanGaleri").addEventListener("click", simpanGaleri);
   $("#btnResetGaleri").addEventListener("click", resetGaleri);
+  $("#btnPreviewGaleri").addEventListener("click", previewGaleri);
+  $("#previewGaleriClose").addEventListener("click", () => $("#modalPreviewGaleri").classList.remove("open"));
+  $("#modalPreviewGaleri").addEventListener("click", (e) => { if (e.target.id === "modalPreviewGaleri") $("#modalPreviewGaleri").classList.remove("open"); });
+  $("#btnPublishFromPreviewGaleri").addEventListener("click", async () => {
+    if (!canPublish()) return;
+    $("#gStatus").value = "published";
+    previewConfirmedGaleri = true;
+    $("#modalPreviewGaleri").classList.remove("open");
+    await simpanGaleri();
+  });
   $("#btnResetAlumni").addEventListener("click", resetAlumni);
   // logout diikat di level atas (lihat bawah) agar tetap berfungsi walau main() gagal
 
