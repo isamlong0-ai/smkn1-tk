@@ -8,6 +8,11 @@ function toast(msg, type = "") {
 }
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
+function socialShareUrl(id) {
+  const base = "https://eyugtyqppolmynhxccot.supabase.co/functions/v1/share-berita";
+  return `${base}?id=${encodeURIComponent(id)}`;
+}
+
 function setMeta(attr, name, content) {
   let el = document.querySelector(`meta[${attr}="${name}"]`);
   if (!el) { el = document.createElement("meta"); el.setAttribute(attr, name); document.head.appendChild(el); }
@@ -31,6 +36,11 @@ async function main() {
       <div class="news-meta" style="margin-bottom:10px"><span class="badge cat">${escapeHtml(b.kategori || "Umum")}</span><span>${tgl}</span>${b.penulis ? " &bull; " + escapeHtml(b.penulis) : ""}${fotos.length > 1 ? `<span class="badge">${fotos.length} foto</span>` : ""}</div>
       <h1 style="color:var(--navy);margin:0 0 12px">${escapeHtml(b.judul)}</h1>
       <div class="isi" style="white-space:pre-line;color:var(--ink-2);font-size:16px;line-height:1.8">${escapeHtml(b.isi || b.ringkasan || "")}</div>
+      <div class="share-row" style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="btnCopyLink">Salin Tautan</button>
+        <button class="btn btn-outline btn-sm" id="btnCopySocialLink">Salin Tautan Preview Sosial</button>
+        <a class="btn btn-outline btn-sm" id="btnWaShareSocial" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
+      </div>
     `;
     document.title = (b.judul || "Berita") + " — SMKN 1 Teluk Keramat";
     const title = b.judul || "Berita";
@@ -50,6 +60,14 @@ async function main() {
     let canon = document.querySelector('link[rel="canonical"]');
     if (!canon) { canon = document.createElement("link"); canon.setAttribute("rel","canonical"); document.head.appendChild(canon); }
     canon.setAttribute("href", url);
+    // share buttons
+    const shareUrl = socialShareUrl(id);
+    const copyLink = document.getElementById("btnCopyLink");
+    if (copyLink) copyLink.onclick = async () => { try { await navigator.clipboard.writeText(url); } catch {} };
+    const copySocial = document.getElementById("btnCopySocialLink");
+    if (copySocial) copySocial.onclick = async () => { try { await navigator.clipboard.writeText(shareUrl); } catch {} };
+    const waSocial = document.getElementById("btnWaShareSocial");
+    if (waSocial) waSocial.href = `https://wa.me/?text=${encodeURIComponent(title + " " + shareUrl)}`;
     // related
     try {
       const { data } = await listBerita({ kategori: b.kategori, limit: 4, publishedOnly: true });
