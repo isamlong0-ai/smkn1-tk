@@ -266,12 +266,31 @@ async function muatDaftar() {
         }
         if (jenisDb[panelId] === "jurusan") {
           const src = `assets/img/program/${encodeURI((it.judul || "").trim().toLowerCase() + ".png")}`;
-          return `<div class="list-item"><div class="ikon"><img class="prog-icon" src="${src}" alt="${escapeHtml(it.judul)}" loading="lazy" onerror="this.style.display='none'"></div><div><h4>${escapeHtml(it.judul)}</h4><p>${escapeHtml(it.deskripsi || "")}</p></div></div>`;
+          return `<div class="list-item konsentrasi-item" data-id="${it.id}" style="cursor:pointer"><div class="ikon"><img class="prog-icon" src="${src}" alt="${escapeHtml(it.judul)}" loading="lazy" onerror="this.style.display='none'"></div><div><h4>${escapeHtml(it.judul)}</h4><p>${escapeHtml(it.deskripsi || "")}</p></div></div>`;
         }
         return `<div class="list-item"><div class="ikon">${it.ikon || "•"}</div><div><h4>${escapeHtml(it.judul)}</h4><p>${escapeHtml(it.deskripsi || "")}</p></div></div>`;
       }).join("");
+      if (jenisDb[panelId] === "jurusan") {
+        el.querySelectorAll(".konsentrasi-item").forEach(it => it.addEventListener("click", () => {
+          const id = it.dataset.id;
+          bukaKonsentrasi(items.find(x => x.id === id) || {});
+        }));
+      }
     } catch (e) { el.innerHTML = `<p style="color:var(--muted)">Belum ada data.</p>`; }
   }
+}
+
+function bukaKonsentrasi(d) {
+  $("#konsJudul").textContent = d.judul || "-";
+  $("#konsRingkasan").textContent = d.deskripsi || "";
+  const ikonEl = $("#konsIkon");
+  if (ikonEl) {
+    const src = `assets/img/program/${encodeURI((d.judul || "").trim().toLowerCase() + ".png")}`;
+    ikonEl.innerHTML = `<img class="prog-icon" src="${src}" alt="" onerror="this.style.display='none'">`;
+  }
+  const detail = (d.detail && (d.detail.catatan || d.detail.detail || d.detail)) || d.deskripsi || "Belum ada informasi detail.";
+  $("#konsIsi").textContent = typeof detail === "string" ? detail : JSON.stringify(detail, null, 2);
+  $("#modalKonsentrasi").classList.add("open");
 }
 
 let galeriOffset = 0;
@@ -348,6 +367,10 @@ function initTabs() {
 }
 
 function initModal() {
+  const konsClose = $("#konsClose");
+  if (konsClose) konsClose.addEventListener("click", () => $("#modalKonsentrasi").classList.remove("open"));
+  const modalKons = $("#modalKonsentrasi");
+  if (modalKons) modalKons.addEventListener("click", (e) => { if (e.target.id === "modalKonsentrasi") modalKons.classList.remove("open"); });
   $("#modalClose").addEventListener("click", () => $("#modalBerita").classList.remove("open"));
   $("#modalBerita").addEventListener("click", (e) => { if (e.target.id === "modalBerita") $("#modalBerita").classList.remove("open"); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("#modalBerita").classList.remove("open"); });

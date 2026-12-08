@@ -315,6 +315,7 @@ async function editDaftar(id) {
   $("#dJenis").value = d.jenis;
   $("#dJudul").value = d.judul || "";
   $("#dDeskripsi").value = d.deskripsi || "";
+  $("#dDetail").value = (d.detail && (d.detail.catatan || "")) || "";
   $("#dTanggal").value = (d.tanggal || "").slice(0, 10);
   $("#dIkon").value = d.ikon || "";
   $("#dUrutan").value = d.urutan ?? 0;
@@ -322,6 +323,7 @@ async function editDaftar(id) {
 }
 function resetDaftar() {
   $("#dId").value = ""; $("#dJudul").value = ""; $("#dDeskripsi").value = "";
+  const dDetail = $("#dDetail"); if (dDetail) dDetail.value = "";
   $("#dTanggal").value = ""; $("#dIkon").value = ""; $("#dUrutan").value = "0";
 }
 async function togglePubDaftar(id) {
@@ -342,6 +344,7 @@ async function simpanDaftar() {
       jenis: $("#dJenis").value,
       judul: $("#dJudul").value.trim(),
       deskripsi: $("#dDeskripsi").value.trim(),
+      detail: { catatan: ($("#dDetail")?.value || "").trim() },
       tanggal: $("#dTanggal").value || null,
       ikon: $("#dIkon").value.trim() || null,
       urutan: parseInt($("#dUrutan").value || "0", 10),
