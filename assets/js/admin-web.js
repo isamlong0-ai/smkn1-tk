@@ -24,7 +24,9 @@ function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":
 
 let role = null;
 let previewConfirmed = false;
+let previewSavedBeritaId = null;
 let previewConfirmedGaleri = false;
+let previewSavedGaleriId = null;
 const PAGE_SIZE = 10;
 let beritaPage = 1;
 let galeriPage = 1;
@@ -109,11 +111,13 @@ async function muatBeritaTable(page = beritaPage) {
     <td>${b.is_published ? "Terbit" : "Draft"}</td>
     <td>
       <button class="btn btn-outline btn-sm" data-edit="${b.id}">Edit</button>
+      <button class="btn btn-outline btn-sm" data-preview="${b.id}">👁 Pratinjau</button>
       ${canPublish() ? `<button class="btn btn-outline btn-sm" data-pub="${b.id}">${b.status === "published" || b.is_published ? "Sembunyikan" : "Terbitkan"}</button>` : ""}
       ${canDelete() ? `<button class="btn btn-outline btn-sm" data-del="${b.id}" style="color:#dc2626">Hapus</button>` : ""}
     </td>
   </tr>`).join("");
   tbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editBerita(b.dataset.edit)));
+  tbody.querySelectorAll("[data-preview]").forEach(b => b.addEventListener("click", () => previewSavedBerita(b.dataset.preview)));
   tbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => togglePubBerita(b.dataset.pub)));
   tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => hapusBerita(b.dataset.del)));
   renderPager("pagerBerita", beritaPage, count, p => muatBeritaTable(p));
@@ -158,6 +162,23 @@ async function hapusBerita(id) {
   try { await deleteBerita(id); toast("Berita dihapus", "ok"); await muatBeritaTable(); }
   catch (e) { toast(e.message, "err"); }
 }
+async function previewSavedBerita(id) {
+  try {
+    const b = await getBerita(id);
+    const fotos = Array.isArray(b.fotos) ? b.fotos : (b.gambar_url ? [b.gambar_url] : []);
+    $("#previewJudul").textContent = b.judul || "-";
+    $("#previewMeta").innerHTML = `<span class="badge cat">${escapeHtml(b.kategori || "Umum")}</span><span>${b.tanggal ? new Date(b.tanggal).toLocaleDateString("id-ID") : ""}</span>${b.is_pinned ? " 📌" : ""}<span class="badge">${b.status || (b.is_published ? "published" : "draft")}</span>`;
+    $("#previewFotos").innerHTML = fotos.length
+      ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${fotos.map(src => `<img src="${src}" style="width:100%;border-radius:8px;object-fit:cover" loading="lazy">`).join("")}</div>`
+      : `<p style="color:var(--muted);font-size:13px">Belum ada foto.</p>`;
+    $("#previewRingkasan").textContent = b.ringkasan || "";
+    $("#previewIsi").textContent = b.isi || "";
+    $("#btnPublishFromPreview").style.display = canPublish() ? "" : "none";
+    previewSavedBeritaId = id;
+    $("#modalPreviewBerita").classList.add("open");
+  } catch (e) { toast("Gagal memuat pratinjau", "err"); }
+}
+
 function pendingPreviewImages() {
   const urls = getInputUrls();
   const files = Array.from($("#bGambarFile").files || []).map(f => URL.createObjectURL(f));
@@ -538,11 +559,13 @@ async function muatGaleriTable(page = galeriPage) {
     <td>${g.status || (g.is_published ? "published" : "draft")}</td>
     <td>
       <button class="btn btn-outline btn-sm" data-edit="${g.id}">Edit</button>
+      <button class="btn btn-outline btn-sm" data-preview="${g.id}">👁 Pratinjau</button>
       ${canPublish() ? `<button class="btn btn-outline btn-sm" data-pub="${g.id}">${g.status === "published" || g.is_published ? "Sembunyikan" : "Terbitkan"}</button>` : ""}
       ${canDelete() ? `<button class="btn btn-outline btn-sm" data-del="${g.id}" style="color:#dc2626">Hapus</button>` : ""}
     </td>
   </tr>`).join("");
   tbody.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => editGaleri(b.dataset.edit)));
+  tbody.querySelectorAll("[data-preview]").forEach(b => b.addEventListener("click", () => previewSavedGaleri(b.dataset.preview)));
   tbody.querySelectorAll("[data-pub]").forEach(b => b.addEventListener("click", () => togglePubGaleri(b.dataset.pub)));
   tbody.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => hapusGaleri(b.dataset.del)));
   renderPager("pagerGaleri", galeriPage, count, p => muatGaleriTable(p));
@@ -580,6 +603,23 @@ async function hapusGaleri(id) {
   try { await deleteGaleri(id); toast("Foto dihapus", "ok"); await muatGaleriTable(); }
   catch (e) { toast(e.message, "err"); }
 }
+async function previewSavedGaleri(id) {
+  try {
+    const { data } = await listGaleri({ limit: 100, offset: 0, publishedOnly: false });
+    const g = data.find(x => x.id === id);
+    if (!g) return;
+    const fotos = Array.isArray(g.fotos) && g.fotos.length ? g.fotos : (g.gambar_url ? [g.gambar_url] : []);
+    $("#previewGaleriJudul").textContent = g.judul || "Foto";
+    $("#previewGaleriMeta").innerHTML = `<span class="badge cat">${escapeHtml(g.kategori || "Umum")}</span><span>${g.tanggal ? new Date(g.tanggal).toLocaleDateString("id-ID") : ""}</span><span class="badge">${g.status || (g.is_published ? "published" : "draft")}</span>`;
+    $("#previewGaleriFotos").innerHTML = fotos.length
+      ? fotos.map(src => `<img src="${src}" style="width:100%;border-radius:8px;object-fit:cover;aspect-ratio:4/3" loading="lazy">`).join("")
+      : `<p style="color:var(--muted);font-size:13px">Belum ada foto.</p>`;
+    $("#btnPublishFromPreviewGaleri").style.display = canPublish() ? "" : "none";
+    previewSavedGaleriId = id;
+    $("#modalPreviewGaleri").classList.add("open");
+  } catch (e) { toast("Gagal memuat pratinjau", "err"); }
+}
+
 function pendingGaleriImages() {
   const urls = $("#gUrl").value.split("\n").map(s => s.trim()).filter(Boolean);
   const files = Array.from($("#gFile").files || []).map(f => URL.createObjectURL(f));
@@ -767,11 +807,21 @@ async function main() {
 
   $("#btnSimpanBerita").addEventListener("click", simpanBerita);
   $("#btnResetBerita").addEventListener("click", resetFormBerita);
-  $("#btnPreviewBerita").addEventListener("click", () => { previewBerita(); });
-  $("#previewClose").addEventListener("click", () => $("#modalPreviewBerita").classList.remove("open"));
-  $("#modalPreviewBerita").addEventListener("click", (e) => { if (e.target.id === "modalPreviewBerita") $("#modalPreviewBerita").classList.remove("open"); });
+  $("#btnPreviewBerita").addEventListener("click", () => { previewSavedBeritaId = null; previewBerita(); });
+  $("#previewClose").addEventListener("click", () => { $("#modalPreviewBerita").classList.remove("open"); previewSavedBeritaId = null; });
+  $("#modalPreviewBerita").addEventListener("click", (e) => { if (e.target.id === "modalPreviewBerita") { $("#modalPreviewBerita").classList.remove("open"); previewSavedBeritaId = null; } });
   $("#btnPublishFromPreview").addEventListener("click", async () => {
     if (!canPublish()) return;
+    // Pratinjau data yang sudah disimpan (mis. dari editor)
+    if (previewSavedBeritaId) {
+      const id = previewSavedBeritaId;
+      previewSavedBeritaId = null;
+      $("#modalPreviewBerita").classList.remove("open");
+      try { await saveBerita({ id, status: "published", is_published: true }); toast("Berita diterbitkan", "ok"); await muatBeritaTable(); }
+      catch (e) { toast(e.message, "err"); }
+      return;
+    }
+    // Pratinjau form berjalan
     $("#bStatus").value = "published";
     previewConfirmed = true;
     $("#modalPreviewBerita").classList.remove("open");
@@ -830,11 +880,20 @@ async function main() {
   $("#btnExportAlumni").addEventListener("click", eksporAlumni);
   $("#btnSimpanGaleri").addEventListener("click", simpanGaleri);
   $("#btnResetGaleri").addEventListener("click", resetGaleri);
-  $("#btnPreviewGaleri").addEventListener("click", previewGaleri);
-  $("#previewGaleriClose").addEventListener("click", () => $("#modalPreviewGaleri").classList.remove("open"));
-  $("#modalPreviewGaleri").addEventListener("click", (e) => { if (e.target.id === "modalPreviewGaleri") $("#modalPreviewGaleri").classList.remove("open"); });
+  $("#btnPreviewGaleri").addEventListener("click", () => { previewSavedGaleriId = null; previewGaleri(); });
+  $("#previewGaleriClose").addEventListener("click", () => { $("#modalPreviewGaleri").classList.remove("open"); previewSavedGaleriId = null; });
+  $("#modalPreviewGaleri").addEventListener("click", (e) => { if (e.target.id === "modalPreviewGaleri") { $("#modalPreviewGaleri").classList.remove("open"); previewSavedGaleriId = null; } });
   $("#btnPublishFromPreviewGaleri").addEventListener("click", async () => {
     if (!canPublish()) return;
+    // Pratinjau data yang sudah disimpan (mis. dari editor)
+    if (previewSavedGaleriId) {
+      const id = previewSavedGaleriId;
+      previewSavedGaleriId = null;
+      $("#modalPreviewGaleri").classList.remove("open");
+      try { await saveGaleri({ id, status: "published", is_published: true }); toast("Foto diterbitkan", "ok"); await muatGaleriTable(); }
+      catch (e) { toast(e.message, "err"); }
+      return;
+    }
     $("#gStatus").value = "published";
     previewConfirmedGaleri = true;
     $("#modalPreviewGaleri").classList.remove("open");
