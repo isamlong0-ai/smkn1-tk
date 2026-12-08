@@ -16,9 +16,13 @@ async function main() {
   try {
     const b = await getBerita(id);
     const tgl = new Date(b.tanggal).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+    const fotos = Array.isArray(b.fotos) && b.fotos.length ? b.fotos : (b.gambar_url ? [b.gambar_url] : []);
+    const photosHtml = fotos.length
+      ? `<div class="berita-photos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:14px 0 18px">${fotos.map((src, i) => `<img src="${src}" alt="" loading="lazy" style="width:100%;border-radius:12px;object-fit:cover;${i === 0 ? "grid-column:1/-1;max-height:460px" : ""}">`).join("")}</div>`
+      : "";
     wrap.innerHTML = `
-      ${b.gambar_url ? `<img src="${b.gambar_url}" alt="" style="width:100%;border-radius:14px;margin-bottom:18px">` : ""}
-      <div class="news-meta" style="margin-bottom:10px"><span class="badge cat">${escapeHtml(b.kategori || "Umum")}</span><span>${tgl}</span>${b.penulis ? " &bull; " + escapeHtml(b.penulis) : ""}</div>
+      ${photosHtml}
+      <div class="news-meta" style="margin-bottom:10px"><span class="badge cat">${escapeHtml(b.kategori || "Umum")}</span><span>${tgl}</span>${b.penulis ? " &bull; " + escapeHtml(b.penulis) : ""}${fotos.length > 1 ? `<span class="badge">${fotos.length} foto</span>` : ""}</div>
       <h1 style="color:var(--navy);margin:0 0 12px">${escapeHtml(b.judul)}</h1>
       <div class="isi" style="white-space:pre-line;color:var(--ink-2);font-size:16px;line-height:1.8">${escapeHtml(b.isi || b.ringkasan || "")}</div>
     `;

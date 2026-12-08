@@ -23,6 +23,7 @@ function toast(msg, type = "") {
 function escapeHtml(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
 
 let role = null;
+let previewConfirmed = false;
 const PAGE_SIZE = 10;
 let beritaPage = 1;
 let galeriPage = 1;
@@ -121,6 +122,7 @@ async function muatBeritaTable(page = beritaPage) {
 function resetFormBerita() {
   $("#bId").value = ""; $("#bJudul").value = ""; $("#bRingkasan").value = ""; $("#bIsi").value = "";
   $("#bGambarUrl").value = ""; $("#bGambarFile").value = "";
+  previewConfirmed = false;
   $("#bTanggal").value = new Date().toISOString().slice(0, 10);
   $("#bStatus").value = "draft";
   $("#bPinned").value = "false";
@@ -136,7 +138,9 @@ async function editBerita(id) {
   $("#bPinned").value = String(!!b.is_pinned);
   $("#bRingkasan").value = b.ringkasan || "";
   $("#bIsi").value = b.isi || "";
-  $("#bGambarUrl").value = b.gambar_url || "";
+  const fotos = Array.isArray(b.fotos) ? b.fotos : (b.gambar_url ? [b.gambar_url] : []);
+  $("#bGambarUrl").value = fotos.join("\n");
+  $("#bGambarFile").value = "";
   $("#formBeritaTitle").textContent = "Edit Berita";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -153,18 +157,49 @@ async function hapusBerita(id) {
   try { await deleteBerita(id); toast("Berita dihapus", "ok"); await muatBeritaTable(); }
   catch (e) { toast(e.message, "err"); }
 }
+function pendingPreviewImages() {
+  const urls = getInputUrls();
+  const files = Array.from($("#bGambarFile").files || []).map(f => URL.createObjectURL(f));
+  return [...urls, ...files];
+}
+
+function previewBerita() {
+  const imgs = pendingPreviewImages();
+  $("#previewJudul").textContent = $("#bJudul").value.trim() || "-";
+  $("#previewMeta").innerHTML = `<span class="badge cat">${escapeHtml($("#bKategori").value || "Umum")}</span><span>${$("#bTanggal").value ? new Date($("#bTanggal").value).toLocaleDateString("id-ID") : ""}</span>${$("#bPinned").value === "true" ? " 📌" : ""}`;
+  $("#previewFotos").innerHTML = imgs.length
+    ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">${imgs.map(src => `<img src="${src}" style="width:100%;border-radius:8px;object-fit:cover" loading="lazy">`).join("")}</div>`
+    : `<p style="color:var(--muted);font-size:13px">Belum ada foto.</p>`;
+  $("#previewRingkasan").textContent = $("#bRingkasan").value.trim();
+  $("#previewIsi").textContent = $("#bIsi").value.trim();
+  $("#btnPublishFromPreview").style.display = canPublish() ? "" : "none";
+  $("#modalPreviewBerita").classList.add("open");
+}
+
+function getInputUrls() {
+  return $("#bGambarUrl").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+}
+
 async function simpanBerita() {
   try {
-    let gambar = $("#bGambarUrl").value.trim();
-    const file = $("#bGambarFile").files[0];
-    if (file) gambar = await uploadGambar(file);
+    if ($("#bStatus").value === "published" && !previewConfirmed) {
+      toast("Lihat pratinjau dulu sebelum menerbitkan", "err");
+      return;
+    }
+    const urls = getInputUrls();
+    const files = Array.from($("#bGambarFile").files || []);
+    for (const file of files) {
+      const resized = await compressImage(file, 1600, 1200, 0.82, false);
+      urls.push(await uploadGambar(resized, "berita"));
+    }
     const payload = {
       judul: $("#bJudul").value.trim(),
       kategori: $("#bKategori").value,
       tanggal: $("#bTanggal").value,
       ringkasan: $("#bRingkasan").value.trim(),
       isi: $("#bIsi").value.trim(),
-      gambar_url: gambar || null,
+      gambar_url: urls[0] || null,
+      fotos: urls,
       status: $("#bStatus").value,
       is_published: $("#bStatus").value === "published",
       is_pinned: $("#bPinned").value === "true",
@@ -710,6 +745,16 @@ async function main() {
 
   $("#btnSimpanBerita").addEventListener("click", simpanBerita);
   $("#btnResetBerita").addEventListener("click", resetFormBerita);
+  $("#btnPreviewBerita").addEventListener("click", () => { previewBerita(); });
+  $("#previewClose").addEventListener("click", () => $("#modalPreviewBerita").classList.remove("open"));
+  $("#modalPreviewBerita").addEventListener("click", (e) => { if (e.target.id === "modalPreviewBerita") $("#modalPreviewBerita").classList.remove("open"); });
+  $("#btnPublishFromPreview").addEventListener("click", async () => {
+    if (!canPublish()) return;
+    $("#bStatus").value = "published";
+    previewConfirmed = true;
+    $("#modalPreviewBerita").classList.remove("open");
+    await simpanBerita();
+  });
   $("#btnSimpanInfo").addEventListener("click", simpanInfo);
   $("#iHeroFile").addEventListener("change", async (e) => {
     const file = e.target.files[0];

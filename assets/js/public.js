@@ -102,11 +102,14 @@ function renderFilter() {
 
 function kartuBerita(b) {
   const tgl = new Date(b.tanggal).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
-  const img = b.gambar_url ? `<img class="news-img" src="${b.gambar_url}" alt="" loading="lazy">` : `<div class="news-img"></div>`;
+  const fotos = Array.isArray(b.fotos) && b.fotos.length ? b.fotos : (b.gambar_url ? [b.gambar_url] : []);
+  const cover = fotos[0];
+  const img = cover ? `<img class="news-img" src="${cover}" alt="" loading="lazy">` : `<div class="news-img"></div>`;
+  const badge = fotos.length > 1 ? `<span class="badge" style="margin-left:6px">${fotos.length} foto</span>` : "";
   return `<a class="card" href="berita.html?id=${b.id}" data-id="${b.id}" style="display:block;text-decoration:none;color:inherit">
     ${img}
     <div class="card-body">
-      <div class="news-meta"><span class="badge cat">${b.kategori || "Umum"}</span><span>${tgl}</span></div>
+      <div class="news-meta"><span class="badge cat">${b.kategori || "Umum"}</span>${badge}<span>${tgl}</span></div>
       <h3 class="news-title">${escapeHtml(b.judul)}</h3>
       <p class="news-excerpt">${escapeHtml(b.ringkasan || "")}</p>
     </div>
@@ -117,7 +120,8 @@ function renderFeatured(b, pinned = false) {
   const wrap = $("#newsFeatured");
   if (!b) { wrap.innerHTML = ""; return; }
   const tgl = new Date(b.tanggal).toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
-  const img = b.gambar_url ? `<img class="f-img" src="${b.gambar_url}" alt="" loading="lazy">` : `<div class="f-img"></div>`;
+  const fotos = Array.isArray(b.fotos) && b.fotos.length ? b.fotos : (b.gambar_url ? [b.gambar_url] : []);
+  const img = fotos[0] ? `<img class="f-img" src="${fotos[0]}" alt="" loading="lazy">` : `<div class="f-img"></div>`;
   const kicker = pinned ? `📌 Berita Disematkan &bull; ${escapeHtml(b.kategori || "Umum")} &bull; ${tgl}` : `${escapeHtml(b.kategori || "Umum")} &bull; ${tgl}`;
   wrap.innerHTML = `<div class="featured-card" data-id="${b.id}">
     ${img}
@@ -216,7 +220,7 @@ async function muatSidebar() {
     const wrap = $("#sidebarLatest");
     wrap.innerHTML = latest.map(b => `
       <div class="sidebar-item" data-id="${b.id}">
-        ${b.gambar_url ? `<img src="${b.gambar_url}" alt="" loading="lazy">` : `<div style="width:56px;height:42px;background:#e2e8f0;border-radius:6px;flex-shrink:0"></div>`}
+        ${(Array.isArray(b.fotos) && b.fotos[0]) || b.gambar_url ? `<img src="${(Array.isArray(b.fotos) && b.fotos[0]) || b.gambar_url}" alt="" loading="lazy">` : `<div style="width:56px;height:42px;background:#e2e8f0;border-radius:6px;flex-shrink:0"></div>`}
         <div>
           <div class="si-title">${escapeHtml(b.judul)}</div>
           <div class="si-date">${new Date(b.tanggal).toLocaleDateString("id-ID", { day:"2-digit", month:"short", year:"numeric" })}</div>

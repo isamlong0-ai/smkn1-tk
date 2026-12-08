@@ -15,7 +15,26 @@
   <link rel="stylesheet" href="assets/css/style.css?v=7">
 </head>
 <body>
-  <div id="toastWrap"></div>
+  <!-- PREVIEW BERITA -->
+<div class="modal-backdrop" id="modalPreviewBerita">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-head">
+      <h3 id="previewJudul">-</h3>
+      <button class="modal-close" id="previewClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="news-meta" id="previewMeta"></div>
+      <div id="previewFotos" style="margin:12px 0"></div>
+      <p id="previewRingkasan" style="color:var(--muted);margin-bottom:14px"></p>
+      <div class="isi" id="previewIsi" style="white-space:pre-line"></div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="btnPublishFromPreview">Terbitkan (Published)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
   <div class="admin-shell">
     <aside class="sidebar">
       <h3>Web Sekolah</h3>
@@ -53,9 +72,14 @@
             <div><label>Sematkan (pinned)</label><select class="input" id="bPinned"><option value="false">Tidak</option><option value="true">Ya</option></select></div>
             <div class="full"><label>Ringkasan</label><textarea class="input" id="bRingkasan" style="min-height:70px"></textarea></div>
             <div class="full"><label>Isi Lengkap</label><textarea class="input" id="bIsi"></textarea></div>
-            <div class="full"><label>Gambar (opsional)</label><input class="input" id="bGambarFile" type="file" accept="image/*"><input class="input" id="bGambarUrl" placeholder="atau URL gambar" style="margin-top:6px"></div>
+            <div class="full">
+              <label>Foto (bisa lebih dari 1)</label>
+              <input class="input" id="bGambarFile" type="file" accept="image/*" multiple>
+              <textarea class="input" id="bGambarUrl" placeholder="Atau tempel URL gambar, satu per baris" style="margin-top:6px;min-height:70px"></textarea>
+            </div>
           </div>
           <div class="actions">
+            <button class="btn btn-outline" type="button" id="btnPreviewBerita">👁 Pratinjau</button>
             <button class="btn btn-primary" id="btnSimpanBerita">Simpan</button>
             <button class="btn btn-outline" id="btnResetBerita">Batal</button>
           </div>
@@ -355,6 +379,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script type="module" src="assets/js/idle.js?v=1"></script>
-  <script type="module" src="assets/js/admin-web.js?v=23"></script>
+  <script type="module" src="assets/js/admin-web.js?v=24"></script>
 </body>
 </html>
